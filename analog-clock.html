@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analog Clock</title>
+<style>
+  :root {
+    --bg: transparent;
+    --face: #fbfbf9;
+    --face-edge: #e4e4e0;
+    --marker: #2b2b2b;
+    --hour-hand: #191919;
+    --minute-hand: #191919;   /* brass / gold */
+    --second-hand: #d64530;   /* Swiss red */
+    --hub: #fbfbf9;
+    --hub-ring: #cfcfca;
+    --shadow: rgba(20, 20, 20, 0.14);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --face: #1c1d21;
+      --face-edge: #313339;
+      --marker: #d7d9dd;
+      --hour-hand: #f2f3f5;
+      --minute-hand: #f2f3f5;
+      --second-hand: #e5604d;
+      --hub: #1c1d21;
+      --hub-ring: #4a4d55;
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .clock {
+    position: relative;
+    width: min(92vmin, 92vw);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: var(--face);
+    box-shadow:
+      0 12px 34px var(--shadow),
+      inset 0 0 0 clamp(1px, 0.4vmin, 3px) var(--face-edge);
+  }
+
+  .ticks, .hands {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Minute tick: thin short mark at the rim */
+  .tick {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: clamp(1.5px, 0.5vmin, 3px);
+    height: 50%;
+    transform-origin: 50% 100%;            /* bottom = clock center */
+    transform: translateX(-50%) rotate(0deg);
+    background: linear-gradient(to bottom, var(--marker) 0 4.5%, transparent 4.5%);
+  }
+
+  /* Hour tick: thick bold bar */
+  .tick.hour {
+    width: clamp(6px, 2.6vmin, 15px);
+    background: linear-gradient(to bottom, var(--marker) 0 9%, transparent 9%);
+  }
+
+  .hand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 2px;
+    transform: translate(-50%, -100%) rotate(0deg);
+  }
+
+  .hand.hour {
+    width: clamp(6px, 2.2vmin, 13px);
+    height: 30%;
+    background: var(--hour-hand);
+    z-index: 3;
+  }
+
+  .hand.minute {
+    width: clamp(4px, 1.5vmin, 9px);
+    height: 44%;
+    background: var(--minute-hand);
+    z-index: 4;
+  }
+
+  .hand.second {
+    width: clamp(2px, 0.6vmin, 3px);
+    height: 46%;
+    background: var(--second-hand);
+    z-index: 6;
+  }
+
+  /* Mondaine-style ball near the tip of the second hand */
+  .hand.second::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 12%;
+    width: clamp(9px, 3.4vmin, 20px);
+    height: clamp(9px, 3.4vmin, 20px);
+    background: var(--second-hand);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* White hub where the hands meet */
+  .hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(12px, 4vmin, 22px);
+    height: clamp(12px, 4vmin, 22px);
+    background: var(--hub);
+    border: clamp(1.5px, 0.5vmin, 3px) solid var(--hub-ring);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+  }
+
+  /* Red pivot cap on top */
+  .cap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(6px, 2vmin, 11px);
+    height: clamp(6px, 2vmin, 11px);
+    background: var(--second-hand);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+  }
+</style>
+</head>
+<body>
+  <div class="clock" id="clock">
+    <div class="ticks" id="ticks"></div>
+    <div class="hands">
+      <div class="hand hour" id="hour"></div>
+      <div class="hand minute" id="minute"></div>
+      <div class="hand second" id="second"></div>
+    </div>
+    <div class="hub"></div>
+    <div class="cap"></div>
+  </div>
+
+  <script>
+    // Build 60 marks: every 5th is a bold hour bar, the rest thin minute ticks
+    (function buildTicks() {
+      const ticks = document.getElementById("ticks");
+      for (let i = 0; i < 60; i++) {
+        const t = document.createElement("div");
+        t.className = "tick" + (i % 5 === 0 ? " hour" : "");
+        t.style.transform = `translateX(-50%) rotate(${i * 6}deg)`;
+        ticks.appendChild(t);
+      }
+    })();
+
+    const hourEl = document.getElementById("hour");
+    const minuteEl = document.getElementById("minute");
+    const secondEl = document.getElementById("second");
+
+    function tick() {
+      const now = new Date();
+      const s = now.getSeconds() + now.getMilliseconds() / 1000;
+      const m = now.getMinutes() + s / 60;
+      const h = (now.getHours() % 12) + m / 60;
+
+      secondEl.style.transform = `translate(-50%, -100%) rotate(${s * 6}deg)`;
+      minuteEl.style.transform = `translate(-50%, -100%) rotate(${m * 6}deg)`;
+      hourEl.style.transform   = `translate(-50%, -100%) rotate(${h * 30}deg)`;
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
