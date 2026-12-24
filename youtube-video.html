@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YouTube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ===== Shared design tokens (identical across all widgets) ===== */
+  :root {
+    --bg: transparent;
+
+    /* surfaces */
+    --surface: #fbfbf9;
+    --surface-edge: #e4e4e0;
+    --divider: #ececec;
+
+    /* ink / text / strong marks */
+    --ink: #1f1f1f;
+    --ink-2: #6b6b6b;
+    --ink-3: #9a9a9a;
+
+    /* accent */
+    --accent: #d64530;
+
+    /* weather icon palette */
+    --sun: #f5c542;
+    --cloud: #aab4c2;
+    --cloud-hi: #cad2de;
+    --moon: #dbe3ef;
+    --drop: #5b9be8;
+    --bolt: #f5b942;
+    --icon-shadow: rgba(30, 50, 80, 0.10);
+
+    /* effects */
+    --shadow: rgba(20, 20, 20, 0.14);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1c1d21;
+      --surface-edge: #313339;
+      --divider: #2c2e33;
+
+      --ink: #f0f1f3;
+      --ink-2: #9aa0a8;
+      --ink-3: #6f747c;
+
+      --accent: #e5604d;
+
+      --sun: #f6ca4c;
+      --cloud: #9aa6b6;
+      --cloud-hi: #b6c0cf;
+      --moon: #e2e8f2;
+      --drop: #6aa6ee;
+      --bolt: #f6c24c;
+      --icon-shadow: rgba(0, 0, 0, 0.4);
+
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; height: 100%; background: var(--bg); }
+
+  body {
+    font-family: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 3vw, 24px);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px var(--shadow);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ---------- Header ---------- */
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: clamp(12px, 3.4vw, 16px) clamp(14px, 3.6vw, 18px);
+  }
+  .head .icon {
+    width: clamp(28px, 7vw, 34px);
+    height: clamp(28px, 7vw, 34px);
+    border-radius: 8px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .head .icon svg { width: 58%; height: auto; color: #fff; }
+  .head .titles { line-height: 1.25; min-width: 0; }
+  .head .titles .t {
+    font-weight: 600;
+    font-size: clamp(13px, 3.4vw, 15px);
+    color: var(--ink);
+    /* clamp to 2 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .head .titles .s {
+    font-weight: 400;
+    font-size: clamp(11px, 2.8vw, 12px);
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- Player ---------- */
+  .player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .player iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8zM10 15V9l5 3-5 3z"/></svg>
+      </div>
+      <div class="titles">
+        <div class="t">Starry Night Balcony 🌌 lofi Beats for Study, Work &amp; Relaxation 🌠</div>
+        <div class="s">Lofi Tone Art</div>
+      </div>
+    </div>
+
+    <div class="player">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/_x2ZPrhGbN0?rel=0&modestbranding=1&playsinline=1"
+        title="Starry Night Balcony lofi Beats"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+</body>
+</html>

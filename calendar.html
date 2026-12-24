@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ===== Shared design tokens (identical across all widgets) ===== */
+  :root {
+    --bg: transparent;
+
+    /* surfaces */
+    --surface: #fbfbf9;
+    --surface-edge: #e4e4e0;
+    --divider: #ececec;
+
+    /* ink / text / strong marks */
+    --ink: #1f1f1f;
+    --ink-2: #6b6b6b;
+    --ink-3: #9a9a9a;
+
+    /* accent */
+    --accent: #d64530;
+
+    /* weather icon palette */
+    --sun: #f5c542;
+    --cloud: #aab4c2;
+    --cloud-hi: #cad2de;
+    --moon: #dbe3ef;
+    --drop: #5b9be8;
+    --bolt: #f5b942;
+    --icon-shadow: rgba(30, 50, 80, 0.10);
+
+    /* effects */
+    --shadow: rgba(20, 20, 20, 0.14);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1c1d21;
+      --surface-edge: #313339;
+      --divider: #2c2e33;
+
+      --ink: #f0f1f3;
+      --ink-2: #9aa0a8;
+      --ink-3: #6f747c;
+
+      --accent: #e5604d;
+
+      --sun: #f6ca4c;
+      --cloud: #9aa6b6;
+      --cloud-hi: #b6c0cf;
+      --moon: #e2e8f2;
+      --drop: #6aa6ee;
+      --bolt: #f6c24c;
+      --icon-shadow: rgba(0, 0, 0, 0.4);
+
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; height: 100%; background: var(--bg); }
+
+  body {
+    font-family: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 3vw, 24px);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px var(--shadow);
+    padding: clamp(16px, 4vw, 26px);
+    user-select: none;
+  }
+
+  /* ---------- Header ---------- */
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: clamp(12px, 3vw, 20px);
+  }
+  .title { cursor: pointer; line-height: 1.15; }
+  .title .month {
+    font-weight: 700;
+    font-size: clamp(19px, 5vw, 26px);
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .title .year {
+    font-weight: 400;
+    font-size: clamp(13px, 3.2vw, 15px);
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+  }
+  .nav { margin-left: auto; display: flex; gap: 6px; }
+  .nav button {
+    width: clamp(30px, 8vw, 36px);
+    height: clamp(30px, 8vw, 36px);
+    border: 1px solid var(--divider);
+    background: transparent;
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav button:hover {
+    background: var(--divider);
+    color: var(--ink);
+  }
+  .nav button svg { width: 42%; height: auto; }
+
+  /* ---------- Grid ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(2px, 0.8vw, 5px);
+  }
+  .dow {
+    text-align: center;
+    font-weight: 600;
+    font-size: clamp(10px, 2.6vw, 12px);
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding-bottom: clamp(4px, 1.5vw, 8px);
+  }
+  .cell {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .cell .num {
+    width: clamp(28px, 8vw, 38px);
+    height: clamp(28px, 8vw, 38px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 500;
+    font-size: clamp(13px, 3.4vw, 16px);
+    color: var(--ink);
+  }
+  .cell.muted .num { color: var(--ink-3); font-weight: 400; }
+  .cell.today .num {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .cell.sun:not(.muted):not(.today) .num { color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="title" id="title" title="Jump to today">
+        <div class="month" id="month">—</div>
+        <div class="year" id="year">—</div>
+      </div>
+      <div class="nav">
+        <button id="prev" aria-label="Previous month">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <button id="next" aria-label="Next month">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    /* ==== Config ==== */
+    // 0 = week starts Sunday, 1 = week starts Monday
+    const WEEK_START = 0;
+
+    const MONTHS = ["January","February","March","April","May","June",
+                    "July","August","September","October","November","December"];
+    const DOW_SUN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    const monthEl = document.getElementById("month");
+    const yearEl  = document.getElementById("year");
+    const gridEl  = document.getElementById("grid");
+
+    const today = new Date();
+    const TY = today.getFullYear(), TM = today.getMonth(), TD = today.getDate();
+
+    let viewY, viewM;
+
+    function sameDay(y, m, d) { return y === TY && m === TM && d === TD; }
+
+    function render(y, m) {
+      viewY = y; viewM = m;
+      monthEl.textContent = MONTHS[m];
+      yearEl.textContent = y;
+
+      // reorder weekday labels by WEEK_START
+      const dow = DOW_SUN.slice(WEEK_START).concat(DOW_SUN.slice(0, WEEK_START));
+      gridEl.innerHTML = dow.map((d, i) => {
+        const isSun = (WEEK_START + i) % 7 === 0;
+        return `<div class="dow"${isSun ? ' style="color:var(--accent)"' : ''}>${d}</div>`;
+      }).join("");
+
+      const lead = (new Date(y, m, 1).getDay() - WEEK_START + 7) % 7;  // blanks before day 1
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const prevDays = new Date(y, m, 0).getDate();
+
+      const cells = [];
+      // leading days (previous month)
+      for (let i = 0; i < lead; i++) cells.push({ num: prevDays - lead + 1 + i, muted: true });
+      // current month
+      for (let d = 1; d <= daysInMonth; d++) cells.push({ num: d, day: d });
+      // trailing days (next month) to fill last week
+      for (let t = 1; cells.length % 7 !== 0; t++) cells.push({ num: t, muted: true });
+
+      let html = "";
+      cells.forEach((c, i) => {
+        const isSun = (WEEK_START + (i % 7)) % 7 === 0;
+        let cls = "cell";
+        if (c.muted) cls += " muted";
+        if (isSun) cls += " sun";
+        if (c.day && sameDay(y, m, c.day)) cls += " today";
+        html += `<div class="${cls}"><span class="num">${c.num}</span></div>`;
+      });
+      gridEl.insertAdjacentHTML("beforeend", html);
+    }
+
+    function shift(delta) {
+      let m = viewM + delta, y = viewY;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      render(y, m);
+    }
+
+    document.getElementById("prev").addEventListener("click", () => shift(-1));
+    document.getElementById("next").addEventListener("click", () => shift(1));
+    document.getElementById("title").addEventListener("click", () => render(TY, TM));
+
+    render(TY, TM);
+  </script>
+</body>
+</html>

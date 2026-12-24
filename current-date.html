@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ===== Shared design tokens (identical across all widgets) ===== */
+  :root {
+    --bg: transparent;
+
+    /* surfaces */
+    --surface: #fbfbf9;
+    --surface-edge: #e4e4e0;
+    --divider: #ececec;
+
+    /* ink / text / strong marks */
+    --ink: #1f1f1f;
+    --ink-2: #6b6b6b;
+    --ink-3: #9a9a9a;
+
+    /* accent */
+    --accent: #d64530;
+
+    /* weather icon palette */
+    --sun: #f5c542;
+    --cloud: #aab4c2;
+    --cloud-hi: #cad2de;
+    --moon: #dbe3ef;
+    --drop: #5b9be8;
+    --bolt: #f5b942;
+    --icon-shadow: rgba(30, 50, 80, 0.10);
+
+    /* effects */
+    --shadow: rgba(20, 20, 20, 0.14);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1c1d21;
+      --surface-edge: #313339;
+      --divider: #2c2e33;
+
+      --ink: #f0f1f3;
+      --ink-2: #9aa0a8;
+      --ink-3: #6f747c;
+
+      --accent: #e5604d;
+
+      --sun: #f6ca4c;
+      --cloud: #9aa6b6;
+      --cloud-hi: #b6c0cf;
+      --moon: #e2e8f2;
+      --drop: #6aa6ee;
+      --bolt: #f6c24c;
+      --icon-shadow: rgba(0, 0, 0, 0.4);
+
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 100%; height: 100%; background: var(--bg); }
+
+  body {
+    font-family: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 3vw, 24px);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px var(--shadow);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ---------- Accent month band ---------- */
+  .band {
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    padding: clamp(10px, 3vw, 15px);
+    font-weight: 600;
+    font-size: clamp(14px, 4vw, 19px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    position: relative;
+  }
+  /* two "binder ring" holes */
+  .band::before, .band::after {
+    content: "";
+    position: absolute;
+    top: clamp(5px, 1.6vw, 8px);
+    width: clamp(7px, 2vw, 9px);
+    height: clamp(7px, 2vw, 9px);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+  }
+  .band::before { left: 26%; }
+  .band::after  { right: 26%; }
+
+  /* ---------- Body ---------- */
+  .body {
+    text-align: center;
+    padding: clamp(18px, 6vw, 34px) clamp(14px, 5vw, 24px) clamp(22px, 7vw, 36px);
+  }
+  .day {
+    font-weight: 700;
+    font-size: clamp(84px, 34vw, 150px);
+    line-height: 0.9;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+  .weekday {
+    margin-top: clamp(6px, 2vw, 12px);
+    font-weight: 500;
+    font-size: clamp(17px, 5.5vw, 26px);
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .full {
+    margin-top: clamp(3px, 1vw, 6px);
+    font-weight: 400;
+    font-size: clamp(12px, 3.4vw, 15px);
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="band" id="band">— —</div>
+    <div class="body">
+      <div class="day" id="day">—</div>
+      <div class="weekday" id="weekday">—</div>
+      <div class="full" id="full">—</div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS = ["January","February","March","April","May","June",
+                    "July","August","September","October","November","December"];
+    const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+    const bandEl = document.getElementById("band");
+    const dayEl = document.getElementById("day");
+    const weekdayEl = document.getElementById("weekday");
+    const fullEl = document.getElementById("full");
+
+    function ordinal(n) {
+      const s = ["th","st","nd","rd"], v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function render() {
+      const now = new Date();
+      bandEl.textContent = MONTHS[now.getMonth()] + " " + now.getFullYear();
+      dayEl.textContent = now.getDate();
+      weekdayEl.textContent = DAYS[now.getDay()];
+      fullEl.textContent = DAYS[now.getDay()] + ", " + ordinal(now.getDate()) + " " + MONTHS[now.getMonth()] + " " + now.getFullYear();
+    }
+
+    render();
+    // Refresh every 30s so the date rolls over at midnight
+    setInterval(render, 30 * 1000);
+  </script>
+</body>
+</html>

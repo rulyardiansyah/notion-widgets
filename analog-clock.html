@@ -4,30 +4,60 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Analog Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+  /* ===== Shared design tokens (identical across all widgets) ===== */
   :root {
     --bg: transparent;
-    --face: #fbfbf9;
-    --face-edge: #e4e4e0;
-    --marker: #2b2b2b;
-    --hour-hand: #191919;
-    --minute-hand: #191919;   /* brass / gold */
-    --second-hand: #d64530;   /* Swiss red */
-    --hub: #fbfbf9;
-    --hub-ring: #cfcfca;
+
+    /* surfaces */
+    --surface: #fbfbf9;
+    --surface-edge: #e4e4e0;
+    --divider: #ececec;
+
+    /* ink / text / strong marks */
+    --ink: #1f1f1f;
+    --ink-2: #6b6b6b;
+    --ink-3: #9a9a9a;
+
+    /* accent */
+    --accent: #d64530;
+
+    /* weather icon palette */
+    --sun: #f5c542;
+    --cloud: #aab4c2;
+    --cloud-hi: #cad2de;
+    --moon: #dbe3ef;
+    --drop: #5b9be8;
+    --bolt: #f5b942;
+    --icon-shadow: rgba(30, 50, 80, 0.10);
+
+    /* effects */
     --shadow: rgba(20, 20, 20, 0.14);
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --face: #1c1d21;
-      --face-edge: #313339;
-      --marker: #d7d9dd;
-      --hour-hand: #f2f3f5;
-      --minute-hand: #f2f3f5;
-      --second-hand: #e5604d;
-      --hub: #1c1d21;
-      --hub-ring: #4a4d55;
+      --surface: #1c1d21;
+      --surface-edge: #313339;
+      --divider: #2c2e33;
+
+      --ink: #f0f1f3;
+      --ink-2: #9aa0a8;
+      --ink-3: #6f747c;
+
+      --accent: #e5604d;
+
+      --sun: #f6ca4c;
+      --cloud: #9aa6b6;
+      --cloud-hi: #b6c0cf;
+      --moon: #e2e8f2;
+      --drop: #6aa6ee;
+      --bolt: #f6c24c;
+      --icon-shadow: rgba(0, 0, 0, 0.4);
+
       --shadow: rgba(0, 0, 0, 0.5);
     }
   }
@@ -44,7 +74,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   .clock {
@@ -52,10 +82,10 @@
     width: min(92vmin, 92vw);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: var(--face);
+    background: var(--surface);
     box-shadow:
       0 12px 34px var(--shadow),
-      inset 0 0 0 clamp(1px, 0.4vmin, 3px) var(--face-edge);
+      inset 0 0 0 clamp(1px, 0.4vmin, 3px) var(--surface-edge);
   }
 
   .ticks, .hands {
@@ -72,13 +102,13 @@
     height: 50%;
     transform-origin: 50% 100%;            /* bottom = clock center */
     transform: translateX(-50%) rotate(0deg);
-    background: linear-gradient(to bottom, var(--marker) 0 4.5%, transparent 4.5%);
+    background: linear-gradient(to bottom, var(--ink) 0 4.5%, transparent 4.5%);
   }
 
   /* Hour tick: thick bold bar */
   .tick.hour {
     width: clamp(6px, 2.6vmin, 15px);
-    background: linear-gradient(to bottom, var(--marker) 0 9%, transparent 9%);
+    background: linear-gradient(to bottom, var(--ink) 0 9%, transparent 9%);
   }
 
   .hand {
@@ -93,21 +123,21 @@
   .hand.hour {
     width: clamp(6px, 2.2vmin, 13px);
     height: 30%;
-    background: var(--hour-hand);
+    background: var(--ink);
     z-index: 3;
   }
 
   .hand.minute {
     width: clamp(4px, 1.5vmin, 9px);
     height: 44%;
-    background: var(--minute-hand);
+    background: var(--ink);
     z-index: 4;
   }
 
   .hand.second {
     width: clamp(2px, 0.6vmin, 3px);
     height: 46%;
-    background: var(--second-hand);
+    background: var(--accent);
     z-index: 6;
   }
 
@@ -119,7 +149,7 @@
     top: 12%;
     width: clamp(9px, 3.4vmin, 20px);
     height: clamp(9px, 3.4vmin, 20px);
-    background: var(--second-hand);
+    background: var(--accent);
     border-radius: 50%;
     transform: translate(-50%, -50%);
   }
@@ -131,8 +161,8 @@
     top: 50%;
     width: clamp(12px, 4vmin, 22px);
     height: clamp(12px, 4vmin, 22px);
-    background: var(--hub);
-    border: clamp(1.5px, 0.5vmin, 3px) solid var(--hub-ring);
+    background: var(--surface);
+    border: clamp(1.5px, 0.5vmin, 3px) solid var(--ink-3);
     border-radius: 50%;
     transform: translate(-50%, -50%);
     z-index: 5;
@@ -145,7 +175,7 @@
     top: 50%;
     width: clamp(6px, 2vmin, 11px);
     height: clamp(6px, 2vmin, 11px);
-    background: var(--second-hand);
+    background: var(--accent);
     border-radius: 50%;
     transform: translate(-50%, -50%);
     z-index: 7;
