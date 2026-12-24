@@ -6,266 +6,26 @@
 <title>Product Hunt — Today</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<style>
-  /* ===== Shared design tokens (identical across all widgets) ===== */
-  :root {
-    --bg: transparent;
-
-    /* surfaces */
-    --surface: #fbfbf9;
-    --surface-edge: #e4e4e0;
-    --divider: #ececec;
-
-    /* ink / text / strong marks */
-    --ink: #1f1f1f;
-    --ink-2: #6b6b6b;
-    --ink-3: #9a9a9a;
-
-    /* accent */
-    --accent: #d64530;
-
-    /* weather icon palette */
-    --sun: #f5c542;
-    --cloud: #aab4c2;
-    --cloud-hi: #cad2de;
-    --moon: #dbe3ef;
-    --drop: #5b9be8;
-    --bolt: #f5b942;
-    --icon-shadow: rgba(30, 50, 80, 0.10);
-
-    /* effects */
-    --shadow: rgba(20, 20, 20, 0.14);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: #1c1d21;
-      --surface-edge: #313339;
-      --divider: #2c2e33;
-
-      --ink: #f0f1f3;
-      --ink-2: #9aa0a8;
-      --ink-3: #6f747c;
-
-      --accent: #e5604d;
-
-      --sun: #f6ca4c;
-      --cloud: #9aa6b6;
-      --cloud-hi: #b6c0cf;
-      --moon: #e2e8f2;
-      --drop: #6aa6ee;
-      --bolt: #f6c24c;
-      --icon-shadow: rgba(0, 0, 0, 0.4);
-
-      --shadow: rgba(0, 0, 0, 0.5);
-    }
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html, body { width: 100%; height: 100%; background: var(--bg); }
-
-  body {
-    font-family: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: clamp(10px, 3vw, 24px);
-  }
-
-  .card {
-    width: 100%;
-    max-width: 380px;
-    background: var(--surface);
-    border: 1px solid var(--divider);
-    border-radius: 18px;
-    box-shadow: 0 10px 30px var(--shadow);
-    overflow: hidden;
-  }
-
-  /* ---------- Header band ---------- */
-  .band {
-    background: var(--accent);
-    color: #fff;
-    padding: clamp(12px, 3.4vw, 16px) clamp(14px, 4vw, 20px);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .band .mark {
-    width: clamp(20px, 5.5vw, 24px);
-    height: clamp(20px, 5.5vw, 24px);
-    flex: 0 0 auto;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .band .mark svg { width: 58%; height: 58%; display: block; }
-  .band .title {
-    font-weight: 600;
-    font-size: clamp(14px, 4vw, 17px);
-    letter-spacing: 0.01em;
-    line-height: 1;
-  }
-  .band .sub {
-    margin-left: auto;
-    font-weight: 500;
-    font-size: clamp(10px, 3vw, 12px);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.9;
-  }
-
-  /* ---------- List ---------- */
-  .list { padding: clamp(4px, 1.5vw, 8px) 0; }
-
-  .row {
-    display: flex;
-    align-items: flex-start;
-    gap: clamp(10px, 3vw, 14px);
-    padding: clamp(10px, 3vw, 13px) clamp(14px, 4vw, 20px);
-    text-decoration: none;
-    color: inherit;
-    transition: background 0.15s ease;
-    border-bottom: 1px solid var(--divider);
-  }
-  .row:last-child { border-bottom: none; }
-  .row:hover { background: rgba(214, 69, 48, 0.06); }
-
-  .rank {
-    flex: 0 0 auto;
-    width: clamp(22px, 6vw, 26px);
-    font-weight: 700;
-    font-size: clamp(14px, 4vw, 16px);
-    color: var(--accent);
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-  }
-  .meta { min-width: 0; flex: 1 1 auto; }
-  .name {
-    font-weight: 600;
-    font-size: clamp(14px, 4vw, 16px);
-    color: var(--ink);
-    line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .tagline {
-    margin-top: 2px;
-    font-weight: 400;
-    font-size: clamp(12px, 3.4vw, 13.5px);
-    color: var(--ink-2);
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .author {
-    margin-top: 4px;
-    font-weight: 400;
-    font-size: clamp(10.5px, 3vw, 12px);
-    color: var(--ink-3);
-  }
-
-  /* ---------- States ---------- */
-  .state {
-    padding: clamp(28px, 9vw, 44px) 20px;
-    text-align: center;
-    color: var(--ink-3);
-    font-size: clamp(12px, 3.6vw, 14px);
-  }
-  .state.err { color: var(--accent); }
-  .retry {
-    margin-top: 12px;
-    background: none;
-    border: 1px solid var(--surface-edge);
-    color: var(--ink-2);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 6px 16px;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .retry:hover { border-color: var(--accent); color: var(--accent); }
-
-  /* skeleton shimmer */
-  .skel-row { display: flex; gap: 14px; padding: 13px 20px; border-bottom: 1px solid var(--divider); }
-  .skel-row:last-child { border-bottom: none; }
-  .skel { background: var(--divider); border-radius: 6px; animation: pulse 1.4s ease-in-out infinite; }
-  .skel-rank { width: 18px; height: 16px; flex: 0 0 auto; }
-  .skel-name { height: 14px; width: 55%; margin-bottom: 8px; }
-  .skel-tag { height: 11px; width: 85%; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-</style>
+<link rel="stylesheet" href="css/theme.css" />
 </head>
-<body>
+<body class="product-hunt">
   <div class="card">
     <div class="band">
       <span class="mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 4l7 8h-4v8H9v-8H5l7-8z" fill="#fff"/>
+          <path d="M12 4l7 8h-4v8H9v-8H5l7-8z" fill="currentColor"/>
         </svg>
       </span>
       <span class="title">Product Hunt</span>
-      <span class="sub" id="sub">Today</span>
+      <span class="label" id="sub">Today</span>
     </div>
     <div class="list" id="list"></div>
   </div>
 
   <script>
-    const FEED_URL = "https://www.producthunt.com/feed";
+    // Refreshed every 30 minutes by .github/workflows/product-hunt.yml
+    const FEED_URL = "https://raw.githubusercontent.com/rulyardiansyah/notion-widgets/data/product-hunt.xml";
     const LIMIT = 10;
-
-    // Abort a fetch that hangs (some proxies stall ~20s with no CORS header).
-    async function timedFetch(url, ms) {
-      const ctrl = new AbortController();
-      const id = setTimeout(() => ctrl.abort(), ms);
-      try { return await fetch(url, { signal: ctrl.signal }); }
-      finally { clearTimeout(id); }
-    }
-
-    // allorigins /get wraps the body; it may be raw XML OR a base64 data URI.
-    function normalize(contents) {
-      if (typeof contents !== "string") return "";
-      if (contents.startsWith("data:")) {
-        const comma = contents.indexOf(",");
-        const meta = contents.slice(5, comma);
-        const data = contents.slice(comma + 1);
-        if (/;base64/i.test(meta)) {
-          const bin = atob(data);
-          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-          return new TextDecoder("utf-8").decode(bytes);
-        }
-        return decodeURIComponent(data);
-      }
-      return contents;
-    }
-
-    // CORS proxy fallback chain. Each returns the raw feed body as text.
-    const PROXIES = [
-      async () => {
-        const r = await timedFetch("https://corsproxy.io/?url=" + encodeURIComponent(FEED_URL), 8000);
-        if (!r.ok) throw new Error("corsproxy " + r.status);
-        return await r.text();
-      },
-      async () => {
-        const r = await timedFetch("https://api.allorigins.win/get?url=" + encodeURIComponent(FEED_URL), 8000);
-        if (!r.ok) throw new Error("allorigins " + r.status);
-        return normalize((await r.json()).contents);
-      },
-      async () => {
-        const r = await timedFetch("https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(FEED_URL), 8000);
-        if (!r.ok) throw new Error("codetabs " + r.status);
-        return await r.text();
-      },
-    ];
 
     const listEl = document.getElementById("list");
     const subEl = document.getElementById("sub");
@@ -279,36 +39,33 @@
     function skeleton() {
       let h = "";
       for (let i = 0; i < LIMIT; i++) {
-        h += '<div class="skel-row"><div class="skel skel-rank"></div>' +
-             '<div style="flex:1"><div class="skel skel-name"></div>' +
-             '<div class="skel skel-tag"></div></div></div>';
+        h += '<div class="row"><div class="skel rank"></div>' +
+             '<div class="meta"><div class="skel name"></div>' +
+             '<div class="skel tagline"></div></div></div>';
       }
       listEl.innerHTML = h;
     }
 
     function showError(msg) {
       listEl.innerHTML =
-        '<div class="state err">Could not load Product Hunt.<br>' + esc(msg) + '</div>' +
-        '<div style="text-align:center;padding-bottom:24px">' +
-        '<button class="retry" id="retry">Retry</button></div>';
+        '<div class="state">Could not load Product Hunt.<br>' + esc(msg) +
+        '<br><button class="btn" id="retry">Retry</button></div>';
       document.getElementById("retry").addEventListener("click", load);
     }
 
     async function fetchFeed() {
-      let lastErr;
-      for (const proxy of PROXIES) {
-        try {
-          const text = await proxy();
-          if (text && text.indexOf("<entry") !== -1) return text;
-          throw new Error("empty response");
-        } catch (e) { lastErr = e; }
-      }
-      throw lastErr || new Error("all proxies failed");
+      const r = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
     }
 
     function parse(xmlText) {
       const doc = new DOMParser().parseFromString(xmlText, "text/xml");
       if (doc.querySelector("parsererror")) throw new Error("bad feed format");
+      // The feed's own date, so a stalled feed doesn't pass for today's
+      const updated = new Date(doc.querySelector("feed > updated")?.textContent);
+      if (!isNaN(updated)) subEl.textContent = updated.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
       const entries = [...doc.querySelectorAll("entry")].slice(0, LIMIT);
       return entries.map((e) => {
         const name = (e.querySelector("title")?.textContent || "Untitled").trim();
@@ -349,9 +106,7 @@
     async function load() {
       skeleton();
       try {
-        const xml = await fetchFeed();
-        render(parse(xml));
-        subEl.textContent = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        render(parse(await fetchFeed()));
       } catch (e) {
         showError(e.message || String(e));
       }
