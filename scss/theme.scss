@@ -1,0 +1,34 @@
+// Shared theme for every widget. Browsers read css/theme.css, so recompile after editing:
+//   sass --watch --no-source-map scss:css
+@use "tokens";
+@use "components";
+@use "widgets";
+
+@import url("https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap");
+
+// No color-scheme here: on :root it can turn a transparent embed opaque
+// when the Notion page around it uses the other scheme.
+:root {
+  @include tokens.light;
+  @include tokens.scale;
+
+  @media (prefers-color-scheme: dark) { @include tokens.dark; }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 100%; height: 100%; background: var(--bg); }
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-page);
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

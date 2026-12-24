@@ -1,0 +1,82 @@
+// Design tokens. The one place to edit colors, type, spacing and shape.
+// Mixins, not rules, so design-system.scss can show both themes side by side.
+
+@mixin light {
+  --bg: transparent; // lets the Notion page show through
+
+  // surfaces
+  --surface: #fbfbf9;
+  --surface-edge: #e4e4e0;
+  --divider: #ececec;
+
+  // text and strong marks
+  --ink: #1f1f1f;
+  --ink-2: #6b6b6b;
+  --ink-3: #9a9a9a;
+
+  // accent
+  --accent: #d64530;
+  --accent-soft: color-mix(in srgb, var(--accent) 6%, transparent);
+  --on-accent: #fff;
+
+  // weather icons
+  --sun: #f5c542;
+  --cloud: #aab4c2;
+  --cloud-hi: #cad2de;
+  --moon: #dbe3ef;
+  --drop: #5b9be8;
+  --bolt: #f5b942;
+  --icon-shadow: rgba(30, 50, 80, 0.1);
+
+  // elevation
+  --shadow: rgba(20, 20, 20, 0.14);
+  --elevation: 0 10px 30px var(--shadow);
+}
+
+// Only what differs from light.
+@mixin dark {
+  --surface: #1c1d21;
+  --surface-edge: #313339;
+  --divider: #2c2e33;
+
+  --ink: #f0f1f3;
+  --ink-2: #9aa0a8;
+  --ink-3: #6f747c;
+
+  --accent: #e5604d;
+
+  --sun: #f6ca4c;
+  --cloud: #9aa6b6;
+  --cloud-hi: #b6c0cf;
+  --moon: #e2e8f2;
+  --drop: #6aa6ee;
+  --bolt: #f6c24c;
+  --icon-shadow: rgba(0, 0, 0, 0.4);
+
+  --shadow: rgba(0, 0, 0, 0.5);
+}
+
+// Sizes are fluid: they follow the width of the Notion embed.
+@mixin scale {
+  --font: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --text-label: clamp(10px, 2.6vw, 12px);
+  --text-caption: clamp(11px, 2.8vw, 12px);
+  --text-small: clamp(12px, 3.2vw, 14px);
+  --text-body: clamp(13px, 3.4vw, 16px);
+  --text-title: clamp(14px, 4vw, 19px);
+  --text-heading: clamp(19px, 5vw, 26px);
+
+  --tracking-tight: -0.02em; // headings and big numbers
+  --tracking-label: 0.08em; // small uppercase labels
+  --tracking-wide: 0.14em; // uppercase titles
+
+  --space-page: clamp(10px, 3vw, 24px); // around the widget
+  --space-card: clamp(16px, 4vw, 26px); // inside a padded card
+  --space-bar-y: clamp(12px, 3.4vw, 16px); // header bars and rows
+  --space-bar-x: clamp(14px, 3.6vw, 18px);
+  --gap: 10px;
+
+  --radius-card: 16px;
+  --radius-control: 9px;
+}

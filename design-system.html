@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/design-system.css" />
+</head>
+<body class="design-system">
+<main>
+  <h1>Notion widgets design system</h1>
+  <p>One warm-neutral surface, one red accent, one typeface. Every widget loads <code>css/theme.css</code>, and every sample on this page is drawn with that same file.</p>
+
+  <section>
+    <h2>Change the theme</h2>
+    <p>Edit <code>scss/_tokens.scss</code>, then compile. Browsers can't read SCSS, so commit the generated <code>css</code> folder along with it.</p>
+    <pre><code>sass --watch --no-source-map scss:css</code></pre>
+    <div class="scroll"><table>
+      <tr><th>File</th><th>Holds</th></tr>
+      <tr><td><code>scss/_tokens.scss</code></td><td>Colors for light and dark, type sizes, spacing, radii</td></tr>
+      <tr><td><code>scss/_components.scss</code></td><td>Card, header, button, input and other shared parts</td></tr>
+      <tr><td><code>scss/_widgets.scss</code></td><td>Layout that belongs to a single widget</td></tr>
+      <tr><td><code>scss/theme.scss</code></td><td>Font import, page reset, dark mode switch</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Color</h2>
+    <p>Dark mode follows the reader's system setting. Use tokens by role, never the hex value.</p>
+    <div class="scroll"><table id="colors"><tr><th>Token</th><th>Use for</th><th>Light</th><th>Dark</th></tr></table></div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <p>SUSE throughout. Sizes scale with the width of the embed between a fixed minimum and maximum. Hero numerals, such as the clock and the countdown, set their own size.</p>
+    <div class="scroll"><table id="type"><tr><th>Token</th><th>Sample</th><th>Value</th></tr></table></div>
+    <h3>Letter spacing</h3>
+    <div class="scroll"><table id="tracking"><tr><th>Token</th><th>Sample</th><th>Value</th></tr></table></div>
+  </section>
+
+  <section>
+    <h2>Spacing and shape</h2>
+    <div class="scroll"><table id="space"><tr><th>Token</th><th>Use for</th><th>Value</th><th>Size here</th></tr></table></div>
+    <div class="scroll"><table>
+      <tr><th>Token</th><th>Use for</th></tr>
+      <tr><td><code>--radius-card</code></td><td>Cards, 16px</td></tr>
+      <tr><td><code>--radius-control</code></td><td>Buttons, inputs, icon tiles, 9px</td></tr>
+      <tr><td><code>--elevation</code></td><td>The one shadow, on cards and the analog clock face</td></tr>
+    </table></div>
+  </section>
+
+  <section id="components">
+    <h2>Components</h2>
+    <p>Add the class and the part is themed for both modes.</p>
+
+    <h3>Buttons</h3>
+    <p><code>.btn</code>, with <code>.primary</code>, <code>.active</code>, <code>.quiet</code> or <code>.icon</code>. Labels in sentence case.</p>
+    <div class="demo">
+      <button class="btn">Retry</button>
+      <button class="btn primary">Copy</button>
+      <button class="btn icon" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button class="btn icon quiet" aria-label="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+    </div>
+
+    <h3>Label and input</h3>
+    <p><code>.label</code> for any small uppercase text, <code>.input</code> for form fields.</p>
+    <div class="demo">
+      <label style="flex: 1"><span class="label">Event name</span><input class="input" value="New Year" /></label>
+      <label style="flex: 1"><span class="label">Target date</span><input class="input" type="date" value="2027-01-01" /></label>
+    </div>
+
+    <h3>Card with header</h3>
+    <p><code>.card</code> holds a <code>.head</code> with a <code>.tile</code>, title and subtitle. Set <code>--card-width</code> to change the 480px maximum, and add <code>.padded</code> when the card has no full-bleed parts.</p>
+    <div class="demo">
+      <div class="card">
+        <div class="head">
+          <div class="tile"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="head-text"><div class="head-title">Lo-Fi Radio</div><div class="head-sub">beats to relax / study to</div></div>
+        </div>
+        <div class="player"></div>
+      </div>
+    </div>
+
+    <h3>Card with band</h3>
+    <p><code>.band</code> is the accent strip on top of a card. One per card.</p>
+    <div class="demo">
+      <div class="card"><div class="band">Product Hunt</div><p style="padding: var(--space-card)">Card content</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Widgets</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section>
+    <h2>Add a widget</h2>
+    <ol>
+      <li>Copy <code>youtube-video.html</code>, the smallest one, and rename it.</li>
+      <li>Set the <code>body</code> class to the new file name.</li>
+      <li>Build with the components above. Put anything extra in <code>scss/_widgets.scss</code> under that class.</li>
+      <li>Compile, then add the file name to the list at the bottom of this page.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+  const COLORS = [
+    ["--surface", "Card and clock face"],
+    ["--surface-edge", "Rim of the clock face"],
+    ["--divider", "Borders, row lines, button hover"],
+    ["--ink", "Main text and marks"],
+    ["--ink-2", "Secondary text"],
+    ["--ink-3", "Muted text: labels and captions"],
+    ["--accent", "The one highlight: today, second hand, active button"],
+    ["--accent-soft", "Tint behind quotes and hovered rows"],
+    ["--on-accent", "Text and icons on accent"],
+    ["--sun", "Weather: sun"],
+    ["--moon", "Weather: moon"],
+    ["--cloud", "Weather: cloud and fog"],
+    ["--cloud-hi", "Weather: cloud highlight"],
+    ["--drop", "Weather: rain and snow"],
+    ["--bolt", "Weather: lightning"],
+    ["--icon-shadow", "Shadow under weather icons"],
+    ["--shadow", "Shadow color"],
+  ];
+  const TYPE = [
+    ["--text-heading", 700, "December"],
+    ["--text-title", 600, "Product Hunt"],
+    ["--text-body", 600, "Sample product"],
+    ["--text-small", 400, "Friday, 1 Jan 2027"],
+    ["--text-caption", 400, "beats to relax / study to"],
+    ["--text-label", 600, "SECONDS"],
+  ];
+  const TRACKING = [
+    ["--tracking-tight", "Headings and big numbers"],
+    ["--tracking-label", "SMALL UPPERCASE LABELS"],
+    ["--tracking-wide", "UPPERCASE TITLES"],
+  ];
+  const SPACE = [
+    ["--space-page", "Around the widget"],
+    ["--space-card", "Inside a padded card"],
+    ["--space-bar-y", "Header bars, top and bottom"],
+    ["--space-bar-x", "Header bars and rows, left and right"],
+    ["--gap", "Between header items and form fields"],
+  ];
+  const WIDGETS = ["analog-clock", "digital-clock", "calendar", "current-date", "count-down",
+    "weather-forecast", "instagram-quote", "product-hunt", "youtube-lofi", "youtube-video"];
+
+  const $ = (id) => document.getElementById(id);
+  const rows = (id, list, row) => $(id).insertAdjacentHTML("beforeend", list.map((r) => `<tr>${row(...r)}</tr>`).join(""));
+  const val = (t) => `<code data-token="${t}"></code>`;
+  const swatch = (t, theme) => `<td data-theme="${theme}"><i class="swatch" style="background:var(${t})"></i>${val(t)}</td>`;
+
+  rows("colors", COLORS, (t, use) => `<td><code>${t}</code></td><td>${use}</td>${swatch(t, "light")}${swatch(t, "dark")}`);
+  rows("type", TYPE, (t, w, s) => `<td><code>${t}</code></td><td class="specimen" style="font-size:var(${t});font-weight:${w}">${s}</td><td>${val(t)}</td>`);
+  rows("tracking", TRACKING, (t, s) => `<td><code>${t}</code></td><td class="specimen" style="letter-spacing:var(${t})">${s}</td><td>${val(t)}</td>`);
+  rows("space", SPACE, (t, use) => `<td><code>${t}</code></td><td>${use}</td><td>${val(t)}</td><td><div class="bar" style="width:var(${t})"></div></td>`);
+
+  // Values are read from the live stylesheet, so they can't drift from the tokens
+  document.querySelectorAll("[data-token]").forEach((el) => {
+    el.textContent = getComputedStyle(el).getPropertyValue(el.dataset.token).trim();
+  });
+
+  // Show each component in both themes
+  document.querySelectorAll(".demo").forEach((demo) => {
+    const pair = document.createElement("div");
+    pair.className = "pair";
+    demo.replaceWith(pair);
+    for (const theme of ["light", "dark"]) {
+      const copy = demo.cloneNode(true);
+      copy.dataset.theme = theme;
+      pair.append(copy);
+    }
+  });
+
+  $("gallery").innerHTML = WIDGETS.map((w) =>
+    `<figure><figcaption><a href="${w}.html">${w}.html</a></figcaption><iframe src="${w}.html" title="${w}" loading="lazy"></iframe></figure>`).join("");
+</script>
+</body>
+</html>

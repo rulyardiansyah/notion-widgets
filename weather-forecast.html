@@ -6,216 +6,14 @@
 <title>Weather Forecast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<style>
-  /* ===== Shared design tokens (identical across all widgets) ===== */
-  :root {
-    --bg: transparent;
-
-    /* surfaces */
-    --surface: #fbfbf9;
-    --surface-edge: #e4e4e0;
-    --divider: #ececec;
-
-    /* ink / text / strong marks */
-    --ink: #1f1f1f;
-    --ink-2: #6b6b6b;
-    --ink-3: #9a9a9a;
-
-    /* accent */
-    --accent: #d64530;
-
-    /* weather icon palette */
-    --sun: #f5c542;
-    --cloud: #aab4c2;
-    --cloud-hi: #cad2de;
-    --moon: #dbe3ef;
-    --drop: #5b9be8;
-    --bolt: #f5b942;
-    --icon-shadow: rgba(30, 50, 80, 0.10);
-
-    /* effects */
-    --shadow: rgba(20, 20, 20, 0.14);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: #1c1d21;
-      --surface-edge: #313339;
-      --divider: #2c2e33;
-
-      --ink: #f0f1f3;
-      --ink-2: #9aa0a8;
-      --ink-3: #6f747c;
-
-      --accent: #e5604d;
-
-      --sun: #f6ca4c;
-      --cloud: #9aa6b6;
-      --cloud-hi: #b6c0cf;
-      --moon: #e2e8f2;
-      --drop: #6aa6ee;
-      --bolt: #f6c24c;
-      --icon-shadow: rgba(0, 0, 0, 0.4);
-
-      --shadow: rgba(0, 0, 0, 0.5);
-    }
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html, body { width: 100%; height: 100%; background: var(--bg); }
-
-  body {
-    font-family: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(12px, 3vw, 28px);
-  }
-
-  .widget {
-    width: 100%;
-    max-width: 1040px;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(18px, 4vw, 40px);
-  }
-
-  /* ---------- Header ---------- */
-  .header {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: clamp(10px, 3vw, 30px);
-  }
-
-  .location { text-align: center; }
-  .location .city {
-    font-weight: 700;
-    font-size: clamp(16px, 2.4vw, 24px);
-    letter-spacing: 0.06em;
-    color: var(--ink);
-    text-transform: uppercase;
-  }
-  .location .label {
-    font-weight: 300;
-    font-size: clamp(15px, 2.2vw, 22px);
-    letter-spacing: 0.14em;
-    color: var(--ink-3);
-    text-transform: uppercase;
-  }
-
-  .current-icon { display: flex; justify-content: center; }
-  .current-icon svg { width: clamp(56px, 8vw, 84px); height: auto; }
-
-  .current { text-align: center; }
-  .current .temp {
-    font-weight: 400;
-    font-size: clamp(30px, 5vw, 52px);
-    color: var(--ink);
-    line-height: 1;
-  }
-  .current .temp .unit { font-weight: 300; }
-  .current .cond {
-    font-weight: 300;
-    font-size: clamp(15px, 2.4vw, 26px);
-    color: var(--ink-2);
-    margin-top: 0.2em;
-  }
-
-  /* ---------- Forecast ---------- */
-  .forecast {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: clamp(6px, 1.5vw, 16px);
-  }
-
-  .day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(6px, 1.4vw, 12px);
-  }
-  .day .name {
-    font-weight: 400;
-    font-size: clamp(15px, 2.2vw, 24px);
-    color: var(--ink);
-  }
-  .day svg { width: clamp(40px, 6vw, 60px); height: auto; }
-  .day .temps { text-align: center; line-height: 1.35; }
-  .day .temps .hi {
-    font-weight: 600;
-    font-size: clamp(15px, 2.2vw, 24px);
-    color: var(--ink);
-  }
-  .day .temps .lo {
-    font-weight: 400;
-    font-size: clamp(15px, 2.2vw, 24px);
-    color: var(--ink-3);
-  }
-
-  .status {
-    text-align: center;
-    font-weight: 300;
-    font-size: 14px;
-    color: var(--ink-3);
-  }
-
-  /* ---------- Icon animations ---------- */
-  svg .anim { transform-box: fill-box; transform-origin: center; }
-
-  .spin  { animation: spin 10s linear infinite; }
-  .bob   { animation: bob 4s ease-in-out infinite; }
-  .pulse { animation: pulse 3s ease-in-out infinite; }
-
-  .drop  { animation: drop 1.5s linear infinite; }
-  .drop.d2 { animation-delay: .5s; }
-  .drop.d3 { animation-delay: 1s; }
-
-  .flake { animation: flake 2.6s linear infinite; }
-  .flake.f2 { animation-delay: .8s; }
-  .flake.f3 { animation-delay: 1.6s; }
-
-  .bolt  { animation: flash 2.4s steps(1,end) infinite; }
-  .twinkle { animation: twinkle 2.2s ease-in-out infinite; }
-  .fogline { animation: fog 3.5s ease-in-out infinite; }
-  .fogline.g2 { animation-delay: .6s; }
-  .fogline.g3 { animation-delay: 1.2s; }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.2px); } }
-  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .85; } }
-  @keyframes drop {
-    0%   { transform: translateY(-2px); opacity: 0; }
-    25%  { opacity: 1; }
-    100% { transform: translateY(12px); opacity: 0; }
-  }
-  @keyframes flake {
-    0%   { transform: translateY(-2px) rotate(0); opacity: 0; }
-    25%  { opacity: 1; }
-    100% { transform: translateY(12px) rotate(180deg); opacity: 0; }
-  }
-  @keyframes flash {
-    0%, 46%, 54%, 100% { opacity: 1; }
-    48%, 52% { opacity: .25; }
-    50% { opacity: 1; }
-  }
-  @keyframes twinkle { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.5); opacity: .3; } }
-  @keyframes fog { 0%,100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .spin,.bob,.pulse,.drop,.flake,.bolt,.twinkle,.fogline { animation: none; }
-  }
-</style>
+<link rel="stylesheet" href="css/theme.css" />
 </head>
-<body>
+<body class="weather-forecast">
   <div class="widget">
     <div class="header">
       <div class="location">
         <div class="city" id="city">BANDUNG</div>
-        <div class="label">Weather</div>
+        <div class="kind">Weather</div>
       </div>
       <div class="current-icon" id="currentIcon"></div>
       <div class="current">
@@ -296,7 +94,7 @@
 
     // Icon builders per type
     const ICONS = {
-      "clear-day":    () => `<svg ${S}>${shadow}<g class="anim pulse">${sun(32, 30, 11)}</g></svg>`,
+      "clear-day":    () => `<svg ${S}>${shadow}<g class="anim glow">${sun(32, 30, 11)}</g></svg>`,
       "clear-night":  () => `<svg ${S}>${shadow}${moon(30, 28)}</svg>`,
       "partly-day":   () => `<svg ${S}>${shadow}${sun(24, 22, 7)}${cloud(3, 6, 0.92)}</svg>`,
       "partly-night": () => `<svg ${S}>${shadow}${moon(24, 20)}${cloud(4, 8, 0.9)}</svg>`,
