@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Copywriting drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="copywriting-drill">
+  <div class="card padded">
+    <div class="top">
+      <div class="label" id="when"></div>
+      <div class="nav">
+        <button class="btn icon" id="prev" aria-label="Previous drill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <button class="btn icon" id="next" aria-label="Next drill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="skill" id="skill"></div>
+    <p class="tip" id="tip"></p>
+
+    <div class="label">The facts</div>
+    <p id="facts"></p>
+    <div class="label">Rewrite this</div>
+    <blockquote lang="id" id="before"></blockquote>
+
+    <label class="label" for="mine">Your version</label>
+    <textarea class="input" id="mine" rows="3"></textarea>
+    <button class="btn primary" id="reveal" aria-expanded="false" aria-controls="answer"></button>
+
+    <div class="answer" id="answer">
+      <div class="label">One good answer</div>
+      <blockquote class="good" lang="id" id="after"></blockquote>
+      <p class="tip" id="why"></p>
+    </div>
+  </div>
+
+  <script src="js/copy-drills.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Days since 1970 in local time, so the drill changes at the reader's midnight
+    function today() {
+      const d = new Date();
+      return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+    }
+    let shownToday = today(), day = shownToday;
+
+    // Drafts stay in this browser, one per day
+    const draftKey = () => "copy_drill_" + day;
+    function loadDraft() {
+      try { return localStorage.getItem(draftKey()) || ""; } catch (e) { return ""; }
+    }
+    function saveDraft() {
+      try {
+        if ($("mine").value) localStorage.setItem(draftKey(), $("mine").value);
+        else localStorage.removeItem(draftKey());
+      } catch (e) {}
+    }
+
+    function reveal(open) {
+      $("answer").hidden = !open;
+      $("reveal").textContent = open ? "Hide the example" : "Show an example";
+      $("reveal").setAttribute("aria-expanded", open);
+    }
+
+    function render() {
+      const index = day % DRILLS.length, drill = DRILLS[index];
+      $("when").textContent = (day === shownToday ? "Today's drill" : "Drill") + " · " + (index + 1) + " of " + DRILLS.length;
+      for (const id of ["skill", "tip", "facts", "before", "after", "why"]) $(id).textContent = drill[id];
+      $("mine").value = loadDraft();
+      reveal(false);
+    }
+
+    const go = (step) => () => { day += step; render(); };
+    $("prev").addEventListener("click", go(-1));
+    $("next").addEventListener("click", go(1));
+    $("reveal").addEventListener("click", () => reveal($("answer").hidden));
+    $("mine").addEventListener("input", saveDraft);
+    render();
+
+    // Notion pages stay open for days, so catch midnight, but never mid-sentence
+    setInterval(() => {
+      if (today() === shownToday || document.activeElement === $("mine")) return;
+      day = shownToday = today();
+      render();
+    }, 60000);
+  </script>
+</body>
+</html>

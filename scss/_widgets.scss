@@ -122,16 +122,16 @@
     font-size: var(--text-body);
   }
 
-  // Order matters: muted beats Sunday, today beats both
-  .sun { color: var(--accent); }
+  // Order matters: muted beats red dates, today beats both
+  .sun, .holiday { color: var(--accent); }
+  .holiday { cursor: pointer; }
+  .cuti .num { box-shadow: inset 0 0 0 1px var(--accent); }
   .muted { color: var(--ink-3); .num { font-weight: 400; } }
   .today .num { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 }
 
 // ===== Countdown =====
 .count-down {
-  .card { position: relative; }
-
   .title {
     text-align: center;
     font-weight: 600;
@@ -177,41 +177,6 @@
   .done {
     .grid, .target { display: none; }
     .done-msg { display: block; }
-  }
-
-  .edit {
-    position: absolute;
-    top: clamp(10px, 3vw, 14px);
-    right: clamp(10px, 3vw, 14px);
-    color: var(--ink-3);
-
-    &:hover { color: var(--ink); }
-  }
-
-  .editor {
-    display: none;
-    flex-direction: column;
-    gap: var(--gap);
-    margin-top: clamp(16px, 4vw, 24px);
-    padding-top: clamp(16px, 4vw, 24px);
-    border-top: 1px solid var(--divider);
-
-    &.open { display: flex; }
-    label { display: block; margin-bottom: 4px; }
-  }
-  .row-url {
-    display: flex;
-    gap: 8px;
-
-    .input { color: var(--ink-2); font-size: var(--text-caption); }
-    .btn { flex: none; }
-  }
-  .hint {
-    font-size: var(--text-caption);
-    line-height: 1.4;
-    color: var(--ink-3);
-
-    code { color: var(--ink-2); }
   }
 }
 
@@ -623,4 +588,230 @@
 
     .btn { flex: 1 1 auto; }
   }
+}
+
+// ===== Holidays and working days =====
+.holidays {
+  --card-width: 420px;
+
+  .next { padding: var(--space-card); }
+  .name {
+    margin-top: 0.2em;
+    font-weight: 700;
+    font-size: clamp(26px, 8vw, 38px);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-tight);
+    color: var(--accent);
+  }
+  .when { margin-top: 0.4em; font-size: var(--text-small); color: var(--ink-2); }
+  .long { margin-top: 0.3em; font-size: var(--text-small); color: var(--ink-2); }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--gap);
+    padding: clamp(8px, 2.4vw, 10px) var(--space-card);
+    border-top: 1px solid var(--divider);
+    font-size: var(--text-small);
+  }
+  .date { flex: none; width: 6.2em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .what { flex: 1; min-width: 0; font-weight: 600; }
+  .tag { display: block; font-weight: 400; font-size: var(--text-caption); color: var(--ink-3); }
+  .away { flex: none; color: var(--ink-3); }
+
+  .counter { padding: var(--space-card); border-top: 1px solid var(--divider); }
+  .dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    margin-top: var(--gap);
+
+    label { flex: 1 1 120px; min-width: 0; }
+    span { display: block; margin-bottom: 4px; font-size: var(--text-caption); color: var(--ink-2); }
+  }
+  .result { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+  .count {
+    font-weight: 700;
+    font-size: clamp(34px, 10vw, 48px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-tight);
+  }
+  .detail { font-size: var(--text-small); line-height: 1.35; color: var(--ink-2); }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    cursor: pointer;
+
+    input { accent-color: var(--accent); }
+  }
+}
+
+// ===== Focus timer =====
+.focus-timer {
+  --card-width: 380px;
+
+  .card { text-align: center; }
+  .time {
+    margin: 0.1em 0 0.15em;
+    font-weight: 700;
+    font-size: clamp(64px, 24vw, 104px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-tight);
+  }
+  .track { height: 4px; border-radius: 2px; background: var(--divider); overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); }
+  .resting .fill { background: var(--ink-3); }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: var(--space-card);
+
+    .primary { min-width: 7em; }
+  }
+  .rounds { margin-top: 12px; font-size: var(--text-caption); color: var(--ink-2); }
+  .editor { text-align: left; }
+}
+
+// ===== Price quote =====
+.price-quote {
+  .total {
+    margin-top: 0.1em;
+    font-weight: 700;
+    font-size: clamp(32px, 10vw, 52px);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-tight);
+    color: var(--accent);
+  }
+  .split { margin-top: 0.3em; font-size: var(--text-small); color: var(--ink-2); }
+  .fields { margin-top: var(--space-card); }
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    margin-top: var(--space-card);
+    padding-top: var(--space-card);
+    border-top: 1px solid var(--divider);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; }
+  .bar .btn { padding: 5px 10px; font-size: var(--text-caption); }
+  textarea { resize: vertical; line-height: 1.45; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; .btn { flex: 1 1 auto; } }
+  #link { font-size: var(--text-caption); color: var(--ink-2); }
+}
+
+// ===== Contrast checker =====
+.contrast-checker {
+  --card-width: 420px;
+
+  .preview {
+    padding: var(--space-card);
+    border-bottom: 1px solid var(--divider);
+  }
+  // Fixed sizes: the preview shows real text sizes, not fluid ones
+  .big { font-weight: 600; font-size: 28px; line-height: 1.2; letter-spacing: var(--tracking-tight); }
+  .small { margin-top: 6px; font-size: 16px; line-height: 1.4; }
+
+  .body { padding: var(--space-card); }
+  .colors {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+
+    label { flex: 1; min-width: 0; }
+    .label { display: block; margin-bottom: 4px; }
+    .btn { flex: none; margin-bottom: 2px; }
+  }
+  .pick { display: flex; gap: 6px; }
+  .pick .input { padding-inline: 8px; }
+  .pick .input[aria-invalid] { border-color: var(--accent); }
+  [type="color"] {
+    flex: none;
+    width: 34px;
+    height: auto;
+    padding: 0;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-control);
+    background: none;
+    cursor: pointer;
+
+    &::-webkit-color-swatch-wrapper { padding: 3px; }
+    &::-webkit-color-swatch { border: 1px solid var(--divider); border-radius: 6px; }
+  }
+
+  .result { display: flex; align-items: center; gap: 12px; margin: var(--space-card) 0 10px; }
+  .ratio {
+    font-weight: 700;
+    font-size: clamp(34px, 10vw, 48px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-tight);
+  }
+  .verdict { font-size: var(--text-small); line-height: 1.35; color: var(--ink-2); }
+  .row {
+    display: flex;
+    gap: var(--gap);
+    padding: 8px 0;
+    border-top: 1px solid var(--divider);
+    font-size: var(--text-small);
+  }
+  .level { margin-left: auto; color: var(--ink-3); }
+  .pass, .fail { width: 4em; font-weight: 600; }
+  .fail { color: var(--accent); }
+  .fix { width: 100%; margin-top: 6px; }
+  .row-url { margin-top: 12px; }
+}
+
+// ===== Campaign link =====
+.campaign-link {
+  .output {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    margin-top: var(--space-card);
+    padding-top: var(--space-card);
+    border-top: 1px solid var(--divider);
+  }
+  select { padding: 8px 7px; } // matches the height of the text fields
+  textarea { resize: vertical; line-height: 1.45; word-break: break-all; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+}
+
+// ===== Copywriting drill =====
+.copywriting-drill {
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .nav { display: flex; gap: 6px; }
+  .skill {
+    margin-top: 0.3em;
+    font-weight: 700;
+    font-size: var(--text-heading);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-tight);
+  }
+  p, blockquote { font-size: var(--text-body); line-height: 1.45; user-select: text; }
+  .tip { margin-top: 4px; font-size: var(--text-small); color: var(--ink-2); }
+
+  .label { display: block; margin-bottom: 4px; }
+  .top .label { margin: 0; }
+  .tip + .label, p + .label, blockquote + .label { margin-top: 16px; }
+
+  blockquote {
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--divider);
+
+    &.good { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  }
+  textarea { display: block; resize: vertical; line-height: 1.45; }
+  .primary { width: 100%; margin-top: var(--gap); }
+  .answer { margin-top: 16px; }
+  .answer .tip { margin-top: 10px; }
 }

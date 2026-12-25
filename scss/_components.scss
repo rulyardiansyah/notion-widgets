@@ -1,6 +1,7 @@
 // Parts shared by two or more widgets, plus form controls.
 
 .card {
+  position: relative;
   width: 100%;
   max-width: var(--card-width, 480px);
   background: var(--surface);
@@ -117,6 +118,52 @@
   font-size: var(--text-small);
 
   &:focus { outline: none; border-color: var(--accent); }
+}
+
+// Settings panel: pencil button in the corner, form that opens below
+.edit {
+  position: absolute;
+  top: clamp(10px, 3vw, 14px);
+  right: clamp(10px, 3vw, 14px);
+  color: var(--ink-3);
+
+  &:hover { color: var(--ink); }
+}
+.editor {
+  display: none;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: clamp(16px, 4vw, 24px);
+  padding-top: clamp(16px, 4vw, 24px);
+  border-top: 1px solid var(--divider);
+
+  &.open { display: flex; }
+  label { display: block; margin-bottom: 4px; }
+}
+.row-url {
+  display: flex;
+  gap: 8px;
+
+  .input { color: var(--ink-2); font-size: var(--text-caption); }
+  .btn { flex: none; }
+}
+.hint {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--ink-3);
+
+  code { color: var(--ink-2); }
+}
+
+// Two-column form
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: end;
+
+  .wide { grid-column: 1 / -1; }
+  .label { display: block; margin-bottom: 4px; }
 }
 
 .player {

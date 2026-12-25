@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Campaign link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="campaign-link">
+  <div class="card padded">
+    <div class="fields">
+      <label class="wide"><span class="label">Page to link to</span><input class="input" type="text" inputmode="url" id="url" placeholder="example.com/promo" /></label>
+      <label><span class="label">Where you'll post it</span><select class="input" id="channel"></select></label>
+      <label><span class="label">Campaign</span><input class="input" type="text" id="campaign" placeholder="Promo Ramadan 2027" /></label>
+      <label class="custom"><span class="label">Source</span><input class="input" type="text" id="source" placeholder="partner-blog" /></label>
+      <label class="custom"><span class="label">Medium</span><input class="input" type="text" id="medium" placeholder="referral" /></label>
+      <label class="wide"><span class="label">Version (optional)</span><input class="input" type="text" id="content" placeholder="Red banner" /></label>
+    </div>
+
+    <div class="output">
+      <label class="label" for="out">Campaign link</label>
+      <textarea class="input" id="out" readonly rows="4"></textarea>
+      <div class="hint" id="note" aria-live="polite"></div>
+      <button class="btn primary" id="copyBtn">Copy link</button>
+    </div>
+  </div>
+
+  <script src="js/copy.js"></script>
+  <script>
+    // Link settings: ?url=example.com&channel=instagram&campaign=promo fill the form in advance.
+
+    // One fixed source and medium per channel keeps reports from splitting into
+    // "Instagram", "instagram" and "ig". The mediums follow Google Analytics' default channels:
+    // https://support.google.com/analytics/answer/9756891
+    // "qr" has no default channel there, so it shows as Unassigned; its source and medium still work.
+    const CHANNELS = {
+      instagram: ["Instagram post", "instagram", "social"],
+      "instagram-ads": ["Instagram ad", "instagram", "paid-social"],
+      facebook: ["Facebook post", "facebook", "social"],
+      "facebook-ads": ["Facebook ad", "facebook", "paid-social"],
+      tiktok: ["TikTok post", "tiktok", "social"],
+      "tiktok-ads": ["TikTok ad", "tiktok", "paid-social"],
+      linkedin: ["LinkedIn post", "linkedin", "social"],
+      whatsapp: ["WhatsApp", "whatsapp", "social"],
+      email: ["Email", "newsletter", "email"],
+      print: ["Print or QR code", "print", "qr"],
+      other: ["Other"],
+    };
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+
+    // "Promo Ramadan 2027!" -> "promo-ramadan-2027"
+    const tag = (str) => str.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+    function parseUrl(str) {
+      str = str.trim();
+      if (!str) return null;
+      try {
+        const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(str) ? str : "https://" + str);
+        return /^https?:$/.test(url.protocol) && url.hostname.includes(".") ? url : null;
+      } catch (e) { return null; }
+    }
+
+    function render() {
+      const other = $("channel").value === "other";
+      document.querySelectorAll(".custom").forEach((el) => (el.hidden = !other));
+
+      const [, source, medium] = other
+        ? [, tag($("source").value), tag($("medium").value)] : CHANNELS[$("channel").value];
+      const url = parseUrl($("url").value), campaign = tag($("campaign").value), content = tag($("content").value);
+
+      const missing = [
+        !url && ($("url").value.trim() ? "a valid page address" : "the page address"),
+        !source && "a source", !medium && "a medium", !campaign && "a campaign name",
+      ].filter(Boolean);
+      $("copyBtn").disabled = missing.length > 0;
+      if (missing.length) {
+        $("out").value = "";
+        $("note").textContent = "Add " + new Intl.ListFormat("en").format(missing) + ".";
+        return;
+      }
+
+      const tags = { utm_source: source, utm_medium: medium, utm_campaign: campaign, utm_content: content };
+      for (const [key, value] of Object.entries(tags)) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      $("out").value = url.href;
+      $("note").textContent = `Reports will show ${source} / ${medium}, campaign ${campaign}.`;
+    }
+
+    $("channel").innerHTML = Object.entries(CHANNELS).map(([key, [name]]) => `<option value="${key}">${name}</option>`).join("");
+    for (const id of ["url", "campaign", "source", "medium", "content"]) $(id).value = params.get(id) || "";
+    if (Object.hasOwn(CHANNELS, params.get("channel") || "")) $("channel").value = params.get("channel");
+
+    document.querySelectorAll(".fields .input").forEach((el) => el.addEventListener("input", render));
+    $("copyBtn").addEventListener("click", () => copyField($("out"), $("copyBtn")));
+    render();
+  </script>
+</body>
+</html>

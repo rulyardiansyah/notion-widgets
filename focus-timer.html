@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Focus timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="focus-timer">
+  <div class="card padded" id="card">
+    <button class="btn icon quiet edit" id="editBtn" aria-label="Edit settings" title="Edit" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+      </svg>
+    </button>
+
+    <div class="label" id="phase">Focus</div>
+    <div class="time" id="time" role="timer">25:00</div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+
+    <div class="controls">
+      <button class="btn" id="reset">Reset</button>
+      <button class="btn primary" id="toggle">Start</button>
+      <button class="btn" id="skip">Skip</button>
+    </div>
+    <div class="rounds" id="rounds"></div>
+
+    <div class="editor" id="editor">
+      <div class="fields">
+        <label><span class="label">Focus, minutes</span><input class="input" type="number" min="1" max="180" id="work" /></label>
+        <label><span class="label">Break, minutes</span><input class="input" type="number" min="1" max="180" id="break" /></label>
+        <label><span class="label">Long break, minutes</span><input class="input" type="number" min="1" max="180" id="long" /></label>
+        <label><span class="label">Rounds</span><input class="input" type="number" min="1" max="12" id="count" /></label>
+      </div>
+      <div>
+        <label class="label" for="outUrl">Embed URL (paste into Notion)</label>
+        <div class="row-url">
+          <input class="input" type="text" id="outUrl" readonly />
+          <button class="btn primary" id="copyBtn">Copy</button>
+        </div>
+      </div>
+      <div class="hint">These settings live in the link, so embed the copied URL to keep them.</div>
+    </div>
+  </div>
+
+  <script src="js/copy.js"></script>
+  <script>
+    // Link settings: ?work=25&break=5&long=15&rounds=4 (minutes, and focus rounds before the long break)
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const PHASES = { work: "Focus", break: "Break", long: "Long break" };
+    const STORE = "focus_timer";
+
+    const clamp = (value, fallback, max) => {
+      const n = Math.round(Number(value));
+      return n >= 1 ? Math.min(n, max) : fallback;
+    };
+    const readSettings = (get) => ({
+      work: clamp(get("work"), 25, 180),
+      break: clamp(get("break"), 5, 180),
+      long: clamp(get("long"), 15, 180),
+      rounds: clamp(get("rounds"), 4, 12),
+    });
+    let settings = readSettings((k) => params.get(k));
+
+    // `end` is a clock time while running, so a throttled tab stays accurate.
+    // `left` is milliseconds, used while paused.
+    const total = (phase) => settings[phase] * 60000;
+    const fresh = () => ({ phase: "work", round: 1, left: total("work"), end: null });
+    let state = fresh();
+
+    // Notion reloads embeds when you leave the page, so the running timer is kept in the browser
+    const settingsKey = () => Object.values(settings).join("-");
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify({ ...state, key: settingsKey() })); } catch (e) {}
+    }
+    function restore() {
+      try {
+        const { key, ...saved } = JSON.parse(localStorage.getItem(STORE));
+        if (key === settingsKey() && PHASES[saved.phase]) state = saved;
+      } catch (e) {}
+    }
+
+    /* ==== Chime: booked ahead on the audio clock, since hidden tabs delay timers ==== */
+    let audio = null, chime = null;
+    function cancelChime() {
+      if (chime) chime.nodes.forEach((n) => n.disconnect());
+      chime = null;
+    }
+    function bookChime(seconds) {
+      cancelChime();
+      if (!audio) return;
+      const at = audio.currentTime + seconds;
+      chime = { at, nodes: [660, 880].map((freq, i) => {
+        const osc = audio.createOscillator(), gain = audio.createGain(), t = at + i * 0.22;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.2, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(t);
+        osc.stop(t + 0.75);
+        return gain;
+      }) };
+    }
+
+    function start() {
+      state.end = Date.now() + state.left;
+      // Browsers only allow sound after a click
+      try {
+        audio ??= new AudioContext();
+        audio.resume();
+        bookChime(state.left / 1000);
+      } catch (e) {}
+    }
+    function pause() {
+      state.left = Math.max(0, state.end - Date.now());
+      state.end = null;
+      cancelChime();
+    }
+
+    // Moves to the next phase and waits there for Start
+    function advance() {
+      if (state.phase === "work") state.phase = state.round >= settings.rounds ? "long" : "break";
+      else {
+        state.round = state.phase === "long" ? 1 : state.round + 1;
+        state.phase = "work";
+      }
+      state.left = total(state.phase);
+      state.end = null;
+    }
+
+    function finish() {
+      // The audio clock stops while a computer sleeps, so an overdue chime plays now
+      if (chime && chime.at > audio.currentTime + 1) bookChime(0);
+      chime = null; // let it ring
+      advance();
+      save();
+    }
+
+    function render() {
+      const left = state.end ? state.end - Date.now() : state.left;
+      const s = Math.ceil(Math.max(0, left) / 1000);
+      $("time").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      $("phase").textContent = PHASES[state.phase];
+      $("fill").style.width = 100 * (1 - left / total(state.phase)) + "%";
+      $("toggle").textContent = state.end ? "Pause" : left < total(state.phase) ? "Resume" : "Start";
+      $("card").classList.toggle("resting", state.phase !== "work");
+      const done = state.round - (state.phase === "work" ? 1 : 0);
+      $("rounds").textContent = done + " of " + settings.rounds + (settings.rounds === 1 ? " round done" : " rounds done");
+    }
+
+    function tick() {
+      if (state.end && Date.now() >= state.end) finish();
+      render();
+    }
+
+    const act = (fn) => () => { fn(); save(); render(); };
+    $("toggle").addEventListener("click", act(() => (state.end ? pause() : start())));
+    $("skip").addEventListener("click", act(() => { cancelChime(); advance(); }));
+    $("reset").addEventListener("click", act(() => { cancelChime(); state = fresh(); }));
+
+    /* ==== Settings ==== */
+    const FIELDS = { work: "work", break: "break", long: "long", rounds: "count" };
+    function showUrl() {
+      $("outUrl").value = location.href.split(/[?#]/)[0] + "?" + new URLSearchParams(settings);
+    }
+    for (const [key, id] of Object.entries(FIELDS)) {
+      $(id).value = settings[key];
+      $(id).addEventListener("change", act(() => {
+        settings = readSettings((k) => $(FIELDS[k]).value);
+        $(id).value = settings[key];
+        cancelChime();
+        state = fresh();
+        showUrl();
+      }));
+    }
+    $("editBtn").addEventListener("click", () =>
+      $("editBtn").setAttribute("aria-expanded", $("editor").classList.toggle("open")));
+    $("copyBtn").addEventListener("click", () => copyField($("outUrl"), $("copyBtn")));
+
+    restore();
+    showUrl();
+    tick();
+    setInterval(tick, 250);
+  </script>
+</body>
+</html>

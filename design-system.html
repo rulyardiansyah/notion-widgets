@@ -104,6 +104,8 @@
       <li>Build with the components above. Put anything extra in <code>scss/_widgets.scss</code> under that class.</li>
       <li>Compile, then add the file name to the list at the bottom of this page.</li>
     </ol>
+    <h3>Update the holidays every year</h3>
+    <p><code>holidays.html</code> and <code>calendar.html</code> read their dates from <code>js/holidays.js</code>. Add the next year when the government publishes it, usually in September.</p>
   </section>
 </main>
 
@@ -148,7 +150,7 @@
     ["--gap", "Between header items and form fields"],
   ];
   const WIDGETS = ["analog-clock", "digital-clock", "calendar", "current-date", "count-down",
-    "weather-forecast", "instagram-quote", "product-hunt", "youtube-lofi", "youtube-video"];
+    "holidays", "focus-timer", "price-quote", "contrast-checker", "campaign-link", "copywriting-drill", "weather-forecast", "instagram-quote", "product-hunt", "youtube-lofi", "youtube-video"];
 
   const $ = (id) => document.getElementById(id);
   const rows = (id, list, row) => $(id).insertAdjacentHTML("beforeend", list.map((r) => `<tr>${row(...r)}</tr>`).join(""));

@@ -1,6 +1,7 @@
 @charset "UTF-8";
 @import url("https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap");
 .card {
+  position: relative;
   width: 100%;
   max-width: var(--card-width, 480px);
   background: var(--surface);
@@ -127,6 +128,67 @@
 .input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.edit {
+  position: absolute;
+  top: clamp(10px, 3vw, 14px);
+  right: clamp(10px, 3vw, 14px);
+  color: var(--ink-3);
+}
+.edit:hover {
+  color: var(--ink);
+}
+
+.editor {
+  display: none;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: clamp(16px, 4vw, 24px);
+  padding-top: clamp(16px, 4vw, 24px);
+  border-top: 1px solid var(--divider);
+}
+.editor.open {
+  display: flex;
+}
+.editor label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.row-url {
+  display: flex;
+  gap: 8px;
+}
+.row-url .input {
+  color: var(--ink-2);
+  font-size: var(--text-caption);
+}
+.row-url .btn {
+  flex: none;
+}
+
+.hint {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.hint code {
+  color: var(--ink-2);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: end;
+}
+.fields .wide {
+  grid-column: 1 / -1;
+}
+.fields .label {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .player {
@@ -285,8 +347,14 @@
   font-weight: 500;
   font-size: var(--text-body);
 }
-.calendar .sun {
+.calendar .sun, .calendar .holiday {
   color: var(--accent);
+}
+.calendar .holiday {
+  cursor: pointer;
+}
+.calendar .cuti .num {
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .calendar .muted {
   color: var(--ink-3);
@@ -300,9 +368,6 @@
   font-weight: 600;
 }
 
-.count-down .card {
-  position: relative;
-}
 .count-down .title {
   text-align: center;
   font-weight: 600;
@@ -353,49 +418,6 @@
 }
 .count-down .done .done-msg {
   display: block;
-}
-.count-down .edit {
-  position: absolute;
-  top: clamp(10px, 3vw, 14px);
-  right: clamp(10px, 3vw, 14px);
-  color: var(--ink-3);
-}
-.count-down .edit:hover {
-  color: var(--ink);
-}
-.count-down .editor {
-  display: none;
-  flex-direction: column;
-  gap: var(--gap);
-  margin-top: clamp(16px, 4vw, 24px);
-  padding-top: clamp(16px, 4vw, 24px);
-  border-top: 1px solid var(--divider);
-}
-.count-down .editor.open {
-  display: flex;
-}
-.count-down .editor label {
-  display: block;
-  margin-bottom: 4px;
-}
-.count-down .row-url {
-  display: flex;
-  gap: 8px;
-}
-.count-down .row-url .input {
-  color: var(--ink-2);
-  font-size: var(--text-caption);
-}
-.count-down .row-url .btn {
-  flex: none;
-}
-.count-down .hint {
-  font-size: var(--text-caption);
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-.count-down .hint code {
-  color: var(--ink-2);
 }
 
 .current-date {
@@ -929,6 +951,396 @@
   flex: 1 1 auto;
 }
 
+.holidays {
+  --card-width: 420px;
+}
+.holidays .next {
+  padding: var(--space-card);
+}
+.holidays .name {
+  margin-top: 0.2em;
+  font-weight: 700;
+  font-size: clamp(26px, 8vw, 38px);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--accent);
+}
+.holidays .when {
+  margin-top: 0.4em;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+.holidays .long {
+  margin-top: 0.3em;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+.holidays .row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap);
+  padding: clamp(8px, 2.4vw, 10px) var(--space-card);
+  border-top: 1px solid var(--divider);
+  font-size: var(--text-small);
+}
+.holidays .date {
+  flex: none;
+  width: 6.2em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.holidays .what {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.holidays .tag {
+  display: block;
+  font-weight: 400;
+  font-size: var(--text-caption);
+  color: var(--ink-3);
+}
+.holidays .away {
+  flex: none;
+  color: var(--ink-3);
+}
+.holidays .counter {
+  padding: var(--space-card);
+  border-top: 1px solid var(--divider);
+}
+.holidays .dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.holidays .dates label {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.holidays .dates span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--text-caption);
+  color: var(--ink-2);
+}
+.holidays .result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+.holidays .count {
+  font-weight: 700;
+  font-size: clamp(34px, 10vw, 48px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+}
+.holidays .detail {
+  font-size: var(--text-small);
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.holidays .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.holidays .check input {
+  accent-color: var(--accent);
+}
+
+.focus-timer {
+  --card-width: 380px;
+}
+.focus-timer .card {
+  text-align: center;
+}
+.focus-timer .time {
+  margin: 0.1em 0 0.15em;
+  font-weight: 700;
+  font-size: clamp(64px, 24vw, 104px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+}
+.focus-timer .track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--divider);
+  overflow: hidden;
+}
+.focus-timer .fill {
+  height: 100%;
+  background: var(--accent);
+}
+.focus-timer .resting .fill {
+  background: var(--ink-3);
+}
+.focus-timer .controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: var(--space-card);
+}
+.focus-timer .controls .primary {
+  min-width: 7em;
+}
+.focus-timer .rounds {
+  margin-top: 12px;
+  font-size: var(--text-caption);
+  color: var(--ink-2);
+}
+.focus-timer .editor {
+  text-align: left;
+}
+
+.price-quote .total {
+  margin-top: 0.1em;
+  font-weight: 700;
+  font-size: clamp(32px, 10vw, 52px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+  color: var(--accent);
+}
+.price-quote .split {
+  margin-top: 0.3em;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+.price-quote .fields {
+  margin-top: var(--space-card);
+}
+.price-quote .message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: var(--space-card);
+  padding-top: var(--space-card);
+  border-top: 1px solid var(--divider);
+}
+.price-quote .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.price-quote .bar .btn {
+  padding: 5px 10px;
+  font-size: var(--text-caption);
+}
+.price-quote textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+.price-quote .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.price-quote .actions .btn {
+  flex: 1 1 auto;
+}
+.price-quote #link {
+  font-size: var(--text-caption);
+  color: var(--ink-2);
+}
+
+.contrast-checker {
+  --card-width: 420px;
+}
+.contrast-checker .preview {
+  padding: var(--space-card);
+  border-bottom: 1px solid var(--divider);
+}
+.contrast-checker .big {
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+}
+.contrast-checker .small {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.contrast-checker .body {
+  padding: var(--space-card);
+}
+.contrast-checker .colors {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.contrast-checker .colors label {
+  flex: 1;
+  min-width: 0;
+}
+.contrast-checker .colors .label {
+  display: block;
+  margin-bottom: 4px;
+}
+.contrast-checker .colors .btn {
+  flex: none;
+  margin-bottom: 2px;
+}
+.contrast-checker .pick {
+  display: flex;
+  gap: 6px;
+}
+.contrast-checker .pick .input {
+  padding-inline: 8px;
+}
+.contrast-checker .pick .input[aria-invalid] {
+  border-color: var(--accent);
+}
+.contrast-checker [type=color] {
+  flex: none;
+  width: 34px;
+  height: auto;
+  padding: 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+.contrast-checker [type=color]::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.contrast-checker [type=color]::-webkit-color-swatch {
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+}
+.contrast-checker .result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: var(--space-card) 0 10px;
+}
+.contrast-checker .ratio {
+  font-weight: 700;
+  font-size: clamp(34px, 10vw, 48px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+}
+.contrast-checker .verdict {
+  font-size: var(--text-small);
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.contrast-checker .row {
+  display: flex;
+  gap: var(--gap);
+  padding: 8px 0;
+  border-top: 1px solid var(--divider);
+  font-size: var(--text-small);
+}
+.contrast-checker .level {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+.contrast-checker .pass, .contrast-checker .fail {
+  width: 4em;
+  font-weight: 600;
+}
+.contrast-checker .fail {
+  color: var(--accent);
+}
+.contrast-checker .fix {
+  width: 100%;
+  margin-top: 6px;
+}
+.contrast-checker .row-url {
+  margin-top: 12px;
+}
+
+.campaign-link .output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-top: var(--space-card);
+  padding-top: var(--space-card);
+  border-top: 1px solid var(--divider);
+}
+.campaign-link select {
+  padding: 8px 7px;
+}
+.campaign-link textarea {
+  resize: vertical;
+  line-height: 1.45;
+  word-break: break-all;
+}
+.campaign-link .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.copywriting-drill .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.copywriting-drill .nav {
+  display: flex;
+  gap: 6px;
+}
+.copywriting-drill .skill {
+  margin-top: 0.3em;
+  font-weight: 700;
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+}
+.copywriting-drill p, .copywriting-drill blockquote {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  user-select: text;
+}
+.copywriting-drill .tip {
+  margin-top: 4px;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+.copywriting-drill .label {
+  display: block;
+  margin-bottom: 4px;
+}
+.copywriting-drill .top .label {
+  margin: 0;
+}
+.copywriting-drill .tip + .label, .copywriting-drill p + .label, .copywriting-drill blockquote + .label {
+  margin-top: 16px;
+}
+.copywriting-drill blockquote {
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--divider);
+}
+.copywriting-drill blockquote.good {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.copywriting-drill textarea {
+  display: block;
+  resize: vertical;
+  line-height: 1.45;
+}
+.copywriting-drill .primary {
+  width: 100%;
+  margin-top: var(--gap);
+}
+.copywriting-drill .answer {
+  margin-top: 16px;
+}
+.copywriting-drill .answer .tip {
+  margin-top: 10px;
+}
+
 :root {
   --bg: transparent;
   --surface: #fbfbf9;
@@ -1001,7 +1413,7 @@ html, body {
 
 body {
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: var(--space-page);
   font-family: var(--font);

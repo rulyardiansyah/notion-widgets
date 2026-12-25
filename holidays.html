@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Holidays and working days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="holidays">
+  <div class="card">
+    <div class="next">
+      <div class="label" id="nextLabel">Next holiday</div>
+      <div class="name" id="nextName">—</div>
+      <div class="when" id="nextWhen"></div>
+      <div class="long" id="long"></div>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <div class="counter">
+      <div class="label">Working days</div>
+      <div class="dates">
+        <label><span>From</span><input class="input" type="date" id="from" /></label>
+        <label><span>To (included)</span><input class="input" type="date" id="to" /></label>
+      </div>
+      <div class="result" aria-live="polite">
+        <span class="count" id="count">0</span>
+        <span class="detail" id="detail"></span>
+      </div>
+      <label class="check"><input type="checkbox" id="cuti" /> Cuti bersama are days off</label>
+    </div>
+  </div>
+
+  <script src="js/holidays.js"></script>
+  <script>
+    // Link settings: ?cuti=0 starts with cuti bersama counted as working days,
+    // ?from=YYYY-MM-DD&to=YYYY-MM-DD starts with those dates.
+    const UPCOMING = 4;
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const YEARS = new Set(Object.keys(NATIONAL).map((k) => +k.slice(0, 4)));
+
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const startOfToday = () => addDays(new Date(), 0);
+    // Rounded, because a day is 23 or 25 hours when clocks change
+    const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+    const isWeekend = (d) => d.getDay() % 6 === 0;
+    const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+    const fmt = (d, opts) => d.toLocaleDateString("en-GB", opts);
+
+    function parseDate(str) {
+      const d = new Date(str + "T00:00");
+      return isNaN(d) ? null : d;
+    }
+
+    function dayOff(d) {
+      const h = holidayOn(dateKey(d));
+      return h && (!h.cuti || $("cuti").checked) ? h : null;
+    }
+
+    function daysAway(d, today) {
+      const n = daysBetween(today, d);
+      return n === 0 ? "Today" : n === 1 ? "Tomorrow" : "In " + n + " days";
+    }
+
+    // First run of 3 or more days off that includes a holiday and hasn't ended yet
+    function longWeekend(today) {
+      let start = today;
+      while (isWeekend(addDays(start, -1)) || dayOff(addDays(start, -1))) start = addDays(start, -1);
+
+      const limit = new Date(Math.max(...YEARS) + 1, 0, 1);
+      while (start < limit) {
+        let end = start, holiday = false;
+        while (isWeekend(end) || dayOff(end)) {
+          holiday ||= !!dayOff(end);
+          end = addDays(end, 1);
+        }
+        const length = daysBetween(start, end);
+        if (holiday && length >= 3) return { start, end: addDays(end, -1), length };
+        start = addDays(end, 1);
+      }
+      return null;
+    }
+
+    function renderHolidays() {
+      const today = startOfToday();
+      const todayKey = dateKey(today);
+      const upcoming = [...Object.keys(NATIONAL), ...Object.keys(CUTI_BERSAMA)]
+        .filter((k) => k >= todayKey).sort()
+        .map((k) => ({ date: parseDate(k), ...holidayOn(k) }));
+
+      const next = upcoming.find((h) => !h.cuti);
+      $("nextLabel").textContent = next && +next.date === +today ? "Holiday today" : "Next holiday";
+      $("nextName").textContent = next ? next.name : "No dates yet";
+      $("nextWhen").textContent = next
+        ? fmt(next.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+          + (+next.date === +today ? "" : " · " + daysAway(next.date, today).toLowerCase())
+        : "Add the new year to js/holidays.js";
+
+      const lw = longWeekend(today);
+      const short = { weekday: "short", day: "numeric", month: "short" };
+      $("long").hidden = !lw;
+      if (lw) {
+        $("long").textContent = (lw.start <= today ? "Long weekend now: " : "Next long weekend: ")
+          + fmt(lw.start, short) + " – " + fmt(lw.end, short) + ", " + plural(lw.length, "day");
+      }
+
+      $("list").innerHTML = upcoming.filter((h) => h !== next).slice(0, UPCOMING).map((h) =>
+        `<div class="row"><span class="date">${fmt(h.date, short)}</span>` +
+        `<span class="what">${h.name}${h.cuti ? '<span class="tag">Cuti bersama</span>' : ""}</span>` +
+        `<span class="away">${daysAway(h.date, today)}</span></div>`).join("");
+    }
+
+    function renderCount() {
+      const from = parseDate($("from").value), to = parseDate($("to").value);
+      const problem = !from || !to ? "Pick both dates"
+        : to < from ? "The end date is before the start date"
+        : daysBetween(from, to) > 3660 ? "Pick a range under 10 years" : "";
+      if (problem) {
+        $("count").textContent = "–";
+        $("detail").textContent = problem;
+        return;
+      }
+
+      let work = 0, weekend = 0, off = 0;
+      const missing = new Set();
+      for (let d = from; d <= to; d = addDays(d, 1)) {
+        if (!YEARS.has(d.getFullYear())) missing.add(d.getFullYear());
+        if (isWeekend(d)) weekend++;
+        else if (dayOff(d)) off++;
+        else work++;
+      }
+      $("count").textContent = work;
+      $("detail").textContent = "of " + plural(work + weekend + off, "day") + ". Off: "
+        + plural(weekend, "weekend day") + ", " + plural(off, "weekday holiday") + "."
+        + (missing.size ? " Holidays for " + [...missing].join(", ") + " aren't included." : "");
+    }
+
+    function render() { renderHolidays(); renderCount(); }
+
+    const today = startOfToday();
+    $("cuti").checked = params.get("cuti") !== "0";
+    $("from").value = params.get("from") || dateKey(today);
+    $("to").value = params.get("to") || dateKey(addDays(today, 30));
+    $("from").addEventListener("input", renderCount);
+    $("to").addEventListener("input", renderCount);
+    $("cuti").addEventListener("change", render);
+    render();
+
+    // Notion pages stay open for days, so catch midnight
+    let shownDay = dateKey(today);
+    setInterval(() => {
+      if (dateKey(new Date()) === shownDay) return;
+      shownDay = dateKey(new Date());
+      renderHolidays();
+    }, 60000);
+  </script>
+</body>
+</html>

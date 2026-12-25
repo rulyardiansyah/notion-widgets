@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contrast checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="contrast-checker">
+  <div class="card">
+    <div class="preview" id="preview">
+      <div class="big">Large heading</div>
+      <div class="small">Body text at 16px, the size most people read.</div>
+    </div>
+
+    <div class="body">
+      <div class="colors">
+        <label><span class="label">Text</span>
+          <span class="pick"><input type="color" id="textPick" aria-label="Pick text color" /><input class="input" type="text" id="text" spellcheck="false" /></span></label>
+        <button class="btn icon" id="swap" aria-label="Swap colors" title="Swap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h18"/><path d="m17 12 4 4-4 4"/><path d="M21 16H3"/></svg>
+        </button>
+        <label><span class="label">Background</span>
+          <span class="pick"><input type="color" id="bgPick" aria-label="Pick background color" /><input class="input" type="text" id="bg" spellcheck="false" /></span></label>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <span class="ratio" id="ratio"></span>
+        <span class="verdict" id="verdict"></span>
+      </div>
+      <div id="checks"></div>
+      <button class="btn fix" id="fix"></button>
+      <div class="row-url">
+        <input class="input" type="text" id="link" aria-label="Embed URL" readonly />
+        <button class="btn" id="copyBtn">Copy embed URL</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/copy.js"></script>
+  <script>
+    // Link settings: ?text=1f1f1f&bg=ffffff (hex colors, no #)
+    // Limits are from WCAG 2.2, success criteria 1.4.3, 1.4.6 and 1.4.11.
+    // Large text is 24px and up, or 18.66px and up in bold.
+    const CHECKS = [
+      ["Body text", "AA", 4.5],
+      ["Large text", "AA", 3],
+      ["Icons and borders", "AA", 3],
+      ["Body text, stricter", "AAA", 7],
+      ["Large text, stricter", "AAA", 4.5],
+    ];
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+
+    // "abc", "#abc" or "#aabbcc" -> "#aabbcc", otherwise null
+    function parseHex(str) {
+      let h = (str || "").trim().replace(/^#/, "").toLowerCase();
+      if (/^[0-9a-f]{3}$/.test(h)) h = [...h].map((c) => c + c).join("");
+      return /^[0-9a-f]{6}$/.test(h) ? "#" + h : null;
+    }
+    const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+    function luminance(hex) {
+      const [r, g, b] = channels(hex).map((v) => {
+        v /= 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function contrast(a, b) {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    // Smallest shift of the text color toward black or white that passes for body text
+    function nearestPass(text, bg) {
+      for (let step = 1; step <= 100; step++) {
+        for (const end of [0, 255]) {
+          const hex = "#" + channels(text)
+            .map((v) => Math.round(v + (end - v) * step / 100).toString(16).padStart(2, "0")).join("");
+          if (contrast(hex, bg) >= 4.5) return hex;
+        }
+      }
+    }
+
+    const colors = {
+      text: parseHex(params.get("text")) || "#1f1f1f",
+      bg: parseHex(params.get("bg")) || "#ffffff",
+    };
+
+    function render() {
+      const { text, bg } = colors, ratio = contrast(text, bg);
+      $("preview").style.color = text;
+      $("preview").style.background = bg;
+      $("textPick").value = text;
+      $("bgPick").value = bg;
+
+      // Cut, not rounded: 4.499 must not read as a passing 4.5
+      $("ratio").textContent = (Math.floor(ratio * 100) / 100).toFixed(2) + ":1";
+      $("verdict").textContent = ratio >= 7 ? "Passes for all text, even the stricter level"
+        : ratio >= 4.5 ? "Passes for all text"
+        : ratio >= 3 ? "Large text and icons only" : "Too low to read comfortably";
+      $("checks").innerHTML = CHECKS.map(([name, level, min]) =>
+        `<div class="row"><span>${name}</span><span class="level">${level}, ${min}:1</span>` +
+        `<span class="${ratio >= min ? "pass" : "fail"}">${ratio >= min ? "✓ Pass" : "✕ Fail"}</span></div>`).join("");
+
+      $("fix").hidden = ratio >= 4.5;
+      if (ratio < 4.5) {
+        const hex = nearestPass(text, bg);
+        $("fix").textContent = "Use " + hex + " for text to pass";
+        $("fix").onclick = () => set("text", hex);
+      }
+      $("link").value = location.href.split(/[?#]/)[0] + "?" +
+        new URLSearchParams({ text: text.slice(1), bg: bg.slice(1) });
+    }
+
+    function set(key, hex) {
+      colors[key] = hex;
+      $(key).value = hex;
+      $(key).removeAttribute("aria-invalid");
+      render();
+    }
+
+    for (const key of ["text", "bg"]) {
+      $(key + "Pick").addEventListener("input", (e) => set(key, e.target.value));
+      $(key).addEventListener("input", () => {
+        const hex = parseHex($(key).value);
+        $(key).toggleAttribute("aria-invalid", !hex);
+        if (hex) { colors[key] = hex; render(); }
+      });
+      // Leaving the field shows the color in use, also after a typo
+      $(key).addEventListener("change", () => set(key, colors[key]));
+      set(key, colors[key]);
+    }
+    $("swap").addEventListener("click", () => {
+      const { text, bg } = colors;
+      set("text", bg);
+      set("bg", text);
+    });
+    $("copyBtn").addEventListener("click", () => copyField($("link"), $("copyBtn")));
+  </script>
+</body>
+</html>
