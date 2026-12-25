@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Price quote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="price-quote">
+  <div class="card padded">
+    <div class="label">Project total</div>
+    <div class="total" id="total" aria-live="polite">Rp0</div>
+    <div class="split" id="split"></div>
+
+    <div class="fields">
+      <label class="wide"><span class="label">Project</span><input class="input" type="text" id="project" placeholder="Online shop for Toko Senja" /></label>
+      <label><span class="label">Work, hours</span><input class="input" type="number" min="0" step="0.5" id="hours" /></label>
+      <label><span class="label">Rate per hour, Rp</span><input class="input money" type="text" inputmode="numeric" id="rate" /></label>
+      <label><span class="label">Revision rounds</span><input class="input" type="number" min="0" id="rev" /></label>
+      <label><span class="label">Hours per round</span><input class="input" type="number" min="0" step="0.5" id="revh" /></label>
+      <label><span class="label">Domain, hosting, Rp</span><input class="input money" type="text" inputmode="numeric" id="extra" /></label>
+      <label><span class="label">Down payment, %</span><input class="input" type="number" min="0" max="100" id="dp" /></label>
+    </div>
+
+    <div class="message">
+      <div class="bar">
+        <label class="label" for="text">Text for the client</label>
+        <button class="btn" id="lang" aria-label="Switch message language"></button>
+      </div>
+      <textarea class="input" id="text" readonly rows="11"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="copyText">Copy text</button>
+        <button class="btn" id="copyLink">Copy embed URL</button>
+      </div>
+      <input class="input" type="text" id="link" aria-label="Embed URL" readonly />
+      <div class="hint">The text leaves out your hours and rate. The embed URL keeps your rate, revisions, down payment and language as defaults.</div>
+    </div>
+  </div>
+
+  <script src="js/copy.js"></script>
+  <script>
+    // Link settings: ?rate=100000&rev=2&revh=3&dp=50&lang=id
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const DEFAULTS = { rate: 100000, rev: 2, revh: 3, dp: 50 };
+
+    const rp = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+    const money = (id) => Number($(id).value.replace(/\D/g, ""));
+    const amount = (id, max = Infinity) => Math.min(Math.max(Number($(id).value) || 0, 0), max);
+
+    const TEXT = {
+      id: {
+        title: (p) => "Penawaran" + (p ? ": " + p : ""),
+        total: "Total biaya", dp: "DP", rest: "Pelunasan setelah selesai", full: "Pembayaran penuh setelah selesai",
+        hosting: "Sudah termasuk domain dan hosting.",
+        rev: (n) => `Sudah termasuk ${n}x revisi.`,
+        close: "Silakan kabari saya jika ada yang ingin didiskusikan.",
+      },
+      en: {
+        title: (p) => "Quote" + (p ? ": " + p : ""),
+        total: "Total", dp: "Down payment", rest: "Balance on completion", full: "Full payment on completion",
+        hosting: "Domain and hosting included.",
+        rev: (n) => `${n} revision round${n === 1 ? "" : "s"} included.`,
+        close: "Let me know if you'd like to discuss anything.",
+      },
+    };
+    let lang = params.get("lang") === "en" ? "en" : "id";
+
+    function render() {
+      const rate = money("rate"), extra = money("extra");
+      const rev = Math.floor(amount("rev")), revh = amount("revh"), dp = amount("dp", 100);
+      const total = Math.round((amount("hours") + rev * revh) * rate + extra);
+      const down = Math.round(total * dp / 100);
+
+      $("total").textContent = rp(total);
+      $("split").textContent = dp ? `${rp(down)} down payment, ${rp(total - down)} on completion` : "Paid in full on completion";
+
+      const t = TEXT[lang];
+      $("text").value = [
+        t.title($("project").value.trim()),
+        "",
+        `${t.total}: ${rp(total)}`,
+        dp ? `${t.dp} ${dp}%: ${rp(down)}` : t.full,
+        dp && dp < 100 && `${t.rest}: ${rp(total - down)}`,
+        (rev || extra) && "",
+        rev && t.rev(rev),
+        extra && t.hosting,
+        "",
+        t.close,
+      ].filter((line) => typeof line === "string").join("\n");
+      $("lang").textContent = lang === "id" ? "Indonesia" : "English";
+
+      $("link").value = location.href.split(/[?#]/)[0] + "?" + new URLSearchParams({ rate, rev, revh, dp, lang });
+    }
+
+    for (const [id, value] of Object.entries(DEFAULTS)) $(id).value = params.get(id) ?? value;
+    $("hours").value = 40;
+    $("extra").value = 0;
+
+    // Thousands separators, applied when you leave the field so the cursor doesn't jump
+    document.querySelectorAll(".money").forEach((el) => {
+      const format = () => (el.value = money(el.id).toLocaleString("id-ID"));
+      el.addEventListener("change", format);
+      format();
+    });
+    document.querySelectorAll(".fields .input").forEach((el) => el.addEventListener("input", render));
+    $("lang").addEventListener("click", () => { lang = lang === "id" ? "en" : "id"; render(); });
+    $("copyText").addEventListener("click", () => copyField($("text"), $("copyText")));
+    $("copyLink").addEventListener("click", () => copyField($("link"), $("copyLink")));
+    render();
+  </script>
+</body>
+</html>

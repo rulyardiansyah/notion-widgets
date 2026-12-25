@@ -28,6 +28,7 @@
     <div class="grid" id="grid"></div>
   </div>
 
+  <script src="js/holidays.js"></script>
   <script>
     /* ==== Config ==== */
     // 0 = week starts Sunday, 1 = week starts Monday
@@ -79,7 +80,14 @@
         if (c.muted) cls += " muted";
         if (isSun) cls += " sun";
         if (c.day && sameDay(y, m, c.day)) cls += " today";
-        html += `<div class="${cls}"><span class="num">${c.num}</span></div>`;
+        const h = c.day && holidayOn(dateKey(new Date(y, m, c.day)));
+        let attrs = "";
+        if (h) {
+          cls += h.cuti ? " holiday cuti" : " holiday";
+          const name = h.cuti ? "Cuti bersama " + h.name : h.name;
+          attrs = ` tabindex="0" data-name="${name}" aria-label="${c.num}, ${name}"`;
+        }
+        html += `<div class="${cls}"${attrs}><span class="num">${c.num}</span></div>`;
       });
       gridEl.insertAdjacentHTML("beforeend", html);
     }
@@ -94,6 +102,11 @@
     document.getElementById("prev").addEventListener("click", () => shift(-1));
     document.getElementById("next").addEventListener("click", () => shift(1));
     document.getElementById("title").addEventListener("click", () => render(TY, TM));
+
+    // Point at, tap or tab to a red date to read the holiday's name in place of the year
+    const showName = (e) => { yearEl.textContent = e.target.closest("[data-name]")?.dataset.name || viewY; };
+    for (const type of ["mouseover", "focusin", "click"]) gridEl.addEventListener(type, showName);
+    for (const type of ["mouseleave", "focusout"]) gridEl.addEventListener(type, () => (yearEl.textContent = viewY));
 
     render(TY, TM);
   </script>

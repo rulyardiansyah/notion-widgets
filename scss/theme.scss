@@ -21,7 +21,7 @@ html, body { width: 100%; height: 100%; background: var(--bg); }
 
 body {
   display: flex;
-  align-items: center;
+  align-items: safe center; // a widget taller than its embed scrolls from the top
   justify-content: center;
   padding: var(--space-page);
   font-family: var(--font);
