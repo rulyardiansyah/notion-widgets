@@ -142,6 +142,15 @@
   border: 0;
 }
 
+.player-link {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: center / cover;
+  text-decoration: none;
+}
+
 @keyframes pulse {
   50% {
     opacity: 0.4;

@@ -21,18 +21,12 @@
       <div class="label live" id="live"><span class="dot"></span><span>Live</span></div>
     </div>
 
-    <div class="player">
-      <iframe id="yt"
-        src=""
-        title="Lo-Fi Radio"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
+    <div class="player" id="player"></div>
 
     <div class="stations" id="stations"></div>
   </div>
 
+  <script src="js/youtube-player.js"></script>
   <script>
     /* ==== Stations: Lofi Girl 24/7 live streams ====
        NOTE: live-stream video IDs occasionally change (streams get reset or
@@ -45,25 +39,17 @@
       { id: "4xDzrJKXOOY", emoji: "🌌", label: "Synthwave", desc: "beats to chill / game to" },
     ];
 
-    const yt = document.getElementById("yt");
+    const player = document.getElementById("player");
     const stationsEl = document.getElementById("stations");
     const nowPlaying = document.getElementById("nowPlaying");
     const live = document.getElementById("live");
 
     let current = 0;
 
-    function embedUrl(id) {
-      // youtube-nocookie for privacy-friendly embedding.
-      // NOTE: no autoplay param — YouTube blocks autoplay on LIVE streams
-      // ("live stream not available"). User presses play, like any radio.
-      return `https://www.youtube-nocookie.com/embed/${id}`
-        + `?rel=0&modestbranding=1&playsinline=1`;
-    }
-
     function select(i) {
       current = i;
       const st = STATIONS[i];
-      yt.src = embedUrl(st.id);
+      showVideo(player, st.id, `Lo-Fi Radio: ${st.label}`);
       nowPlaying.textContent = st.desc;
       // update active button
       [...stationsEl.children].forEach((b, n) => b.classList.toggle("active", n === i));
