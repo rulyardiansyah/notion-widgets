@@ -784,3 +784,34 @@
   textarea { resize: vertical; line-height: 1.45; word-break: break-all; }
   .btn:disabled { opacity: 0.4; cursor: default; }
 }
+
+// ===== Copywriting drill =====
+.copywriting-drill {
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .nav { display: flex; gap: 6px; }
+  .skill {
+    margin-top: 0.3em;
+    font-weight: 700;
+    font-size: var(--text-heading);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-tight);
+  }
+  p, blockquote { font-size: var(--text-body); line-height: 1.45; user-select: text; }
+  .tip { margin-top: 4px; font-size: var(--text-small); color: var(--ink-2); }
+
+  .label { display: block; margin-bottom: 4px; }
+  .top .label { margin: 0; }
+  .tip + .label, p + .label, blockquote + .label { margin-top: 16px; }
+
+  blockquote {
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--divider);
+
+    &.good { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  }
+  textarea { display: block; resize: vertical; line-height: 1.45; }
+  .primary { width: 100%; margin-top: var(--gap); }
+  .answer { margin-top: 16px; }
+  .answer .tip { margin-top: 10px; }
+}

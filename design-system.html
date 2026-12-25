@@ -150,7 +150,7 @@
     ["--gap", "Between header items and form fields"],
   ];
   const WIDGETS = ["analog-clock", "digital-clock", "calendar", "current-date", "count-down",
-    "holidays", "focus-timer", "price-quote", "contrast-checker", "campaign-link", "weather-forecast", "instagram-quote", "product-hunt", "youtube-lofi", "youtube-video"];
+    "holidays", "focus-timer", "price-quote", "contrast-checker", "campaign-link", "copywriting-drill", "weather-forecast", "instagram-quote", "product-hunt", "youtube-lofi", "youtube-video"];
 
   const $ = (id) => document.getElementById(id);
   const rows = (id, list, row) => $(id).insertAdjacentHTML("beforeend", list.map((r) => `<tr>${row(...r)}</tr>`).join(""));

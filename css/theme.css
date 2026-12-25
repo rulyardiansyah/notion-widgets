@@ -1271,6 +1271,67 @@
   cursor: default;
 }
 
+.copywriting-drill .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.copywriting-drill .nav {
+  display: flex;
+  gap: 6px;
+}
+.copywriting-drill .skill {
+  margin-top: 0.3em;
+  font-weight: 700;
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+}
+.copywriting-drill p, .copywriting-drill blockquote {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  user-select: text;
+}
+.copywriting-drill .tip {
+  margin-top: 4px;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+.copywriting-drill .label {
+  display: block;
+  margin-bottom: 4px;
+}
+.copywriting-drill .top .label {
+  margin: 0;
+}
+.copywriting-drill .tip + .label, .copywriting-drill p + .label, .copywriting-drill blockquote + .label {
+  margin-top: 16px;
+}
+.copywriting-drill blockquote {
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--divider);
+}
+.copywriting-drill blockquote.good {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.copywriting-drill textarea {
+  display: block;
+  resize: vertical;
+  line-height: 1.45;
+}
+.copywriting-drill .primary {
+  width: 100%;
+  margin-top: var(--gap);
+}
+.copywriting-drill .answer {
+  margin-top: 16px;
+}
+.copywriting-drill .answer .tip {
+  margin-top: 10px;
+}
+
 :root {
   --bg: transparent;
   --surface: #fbfbf9;
