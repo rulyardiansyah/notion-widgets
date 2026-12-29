@@ -6,7 +6,344 @@
 <title>Weather Forecast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap" />
+<style>
+  /* ===== Shared tokens and page reset (the same in every file) ===== */
+  /* No color-scheme here: on :root it can turn a transparent embed opaque */
+  /* when the Notion page around it uses the other scheme. */
+  :root {
+    --bg: transparent; /* lets the Notion page show through */
+    /* surfaces */
+    --surface: #fbfbf9;
+    --surface-edge: #e4e4e0;
+    --divider: #ececec;
+    /* text and strong marks */
+    --ink: #1f1f1f;
+    --ink-2: #6b6b6b;
+    --ink-3: #9a9a9a;
+    /* accent */
+    --accent: #d64530;
+    --accent-soft: color-mix(in srgb, var(--accent) 6%, transparent);
+    --on-accent: #fff;
+    /* weather icons */
+    --sun: #f5c542;
+    --cloud: #aab4c2;
+    --cloud-hi: #cad2de;
+    --moon: #dbe3ef;
+    --drop: #5b9be8;
+    --bolt: #f5b942;
+    --icon-shadow: rgba(30, 50, 80, 0.1);
+    /* elevation */
+    --shadow: rgba(20, 20, 20, 0.14);
+    --elevation: 0 10px 30px var(--shadow);
+    --font: "SUSE", -apple-system, BlinkMacSystemFont, sans-serif;
+    --text-label: clamp(10px, 2.6vw, 12px);
+    --text-caption: clamp(11px, 2.8vw, 12px);
+    --text-small: clamp(12px, 3.2vw, 14px);
+    --text-body: clamp(13px, 3.4vw, 16px);
+    --text-title: clamp(14px, 4vw, 19px);
+    --text-heading: clamp(19px, 5vw, 26px);
+    --tracking-tight: -0.02em; /* headings and big numbers */
+    --tracking-label: 0.08em; /* small uppercase labels */
+    --tracking-wide: 0.14em; /* uppercase titles */
+    --space-page: clamp(10px, 3vw, 24px); /* around the widget */
+    --space-card: clamp(16px, 4vw, 26px); /* inside a padded card */
+    --space-bar-y: clamp(12px, 3.4vw, 16px); /* header bars and rows */
+    --space-bar-x: clamp(14px, 3.6vw, 18px);
+    --gap: 10px;
+    --radius-card: 16px;
+    --radius-control: 9px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1c1d21;
+      --surface-edge: #313339;
+      --divider: #2c2e33;
+      --ink: #f0f1f3;
+      --ink-2: #9aa0a8;
+      --ink-3: #6f747c;
+      --accent: #e5604d;
+      --sun: #f6ca4c;
+      --cloud: #9aa6b6;
+      --cloud-hi: #b6c0cf;
+      --moon: #e2e8f2;
+      --drop: #6aa6ee;
+      --bolt: #f6c24c;
+      --icon-shadow: rgba(0, 0, 0, 0.4);
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+  }
+
+  body {
+    display: flex;
+    align-items: safe center; /* a widget taller than its embed scrolls from the top */
+    justify-content: center;
+    padding: var(--space-page);
+    font-family: var(--font);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== This widget ===== */
+  /* Wide layout (up to 1040px), so its fluid sizes use smaller vw factors. */
+  .weather-forecast {
+    --text-weather: clamp(15px, 2.2vw, 24px);
+  }
+
+  .weather-forecast .widget {
+    width: 100%;
+    max-width: 1040px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 4vw, 40px);
+  }
+
+  .weather-forecast .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: clamp(10px, 3vw, 30px);
+    text-align: center;
+  }
+
+  .weather-forecast .location {
+    font-size: var(--text-weather);
+    text-transform: uppercase;
+  }
+
+  .weather-forecast .city {
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+  }
+
+  .weather-forecast .kind {
+    font-weight: 300;
+    letter-spacing: var(--tracking-wide);
+    color: var(--ink-3);
+  }
+
+  .weather-forecast .current-icon svg {
+    display: block;
+    width: clamp(56px, 8vw, 84px);
+  }
+
+  .weather-forecast .temp {
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1;
+  }
+
+  .weather-forecast .unit {
+    font-weight: 300;
+  }
+
+  .weather-forecast .cond {
+    margin-top: 0.2em;
+    font-weight: 300;
+    font-size: var(--text-weather);
+    color: var(--ink-2);
+  }
+
+  .weather-forecast .forecast {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(6px, 1.5vw, 16px);
+  }
+
+  .weather-forecast .day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1.4vw, 12px);
+    font-size: var(--text-weather);
+  }
+
+  .weather-forecast .day svg {
+    width: clamp(40px, 6vw, 60px);
+  }
+
+  .weather-forecast .temps {
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .weather-forecast .hi {
+    font-weight: 600;
+  }
+
+  .weather-forecast .lo {
+    color: var(--ink-3);
+  }
+
+  .weather-forecast .status {
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .weather-forecast {
+    /* Icon animations (the SVGs are built in the page script) */
+  }
+
+  .weather-forecast .anim {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .weather-forecast .spin {
+    animation: spin 10s linear infinite;
+  }
+
+  .weather-forecast .bob {
+    animation: bob 4s ease-in-out infinite;
+  }
+
+  .weather-forecast .glow {
+    animation: glow 3s ease-in-out infinite;
+  }
+
+  .weather-forecast .twinkle {
+    animation: twinkle 2.2s ease-in-out infinite;
+  }
+
+  .weather-forecast .bolt {
+    animation: flash 2.4s steps(1, end) infinite;
+  }
+
+  .weather-forecast .drop {
+    animation: drop 1.5s linear infinite;
+  }
+
+  .weather-forecast .drop.d2 {
+    animation-delay: 0.5s;
+  }
+
+  .weather-forecast .drop.d3 {
+    animation-delay: 1s;
+  }
+
+  .weather-forecast .flake {
+    animation: flake 2.6s linear infinite;
+  }
+
+  .weather-forecast .flake.f2 {
+    animation-delay: 0.8s;
+  }
+
+  .weather-forecast .flake.f3 {
+    animation-delay: 1.6s;
+  }
+
+  .weather-forecast .fogline {
+    animation: fog 3.5s ease-in-out infinite;
+  }
+
+  .weather-forecast .fogline.g2 {
+    animation-delay: 0.6s;
+  }
+
+  .weather-forecast .fogline.g3 {
+    animation-delay: 1.2s;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* 0/100% stay explicit: the clouds carry an SVG transform attribute that would otherwise leak in */
+  @keyframes bob {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2.2px);
+    }
+  }
+
+  @keyframes glow {
+    50% {
+      transform: scale(1.08);
+      opacity: 0.85;
+    }
+  }
+
+  @keyframes twinkle {
+    0%, 100% {
+      opacity: 0.9;
+    }
+    50% {
+      transform: scale(0.5);
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes flash {
+    0%, 46%, 50%, 54%, 100% {
+      opacity: 1;
+    }
+    48%, 52% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes drop {
+    0% {
+      transform: translateY(-2px);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes flake {
+    0% {
+      transform: translateY(-2px);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(12px) rotate(180deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fog {
+    0%, 100% {
+      transform: translateX(-2px);
+    }
+    50% {
+      transform: translateX(2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
 </head>
 <body class="weather-forecast">
   <div class="widget">
