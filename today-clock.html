@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Today and Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="today-clock">
+  <div class="current-date">
+    <div class="card">
+      <div class="band" id="band">— —</div>
+      <div class="body">
+        <div class="day" id="day">—</div>
+        <div class="weekday" id="weekday">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="analog-clock">
+    <div class="clock" id="clock">
+      <div class="ticks" id="ticks"></div>
+      <div class="hands">
+        <div class="hand hour" id="hour"></div>
+        <div class="hand minute" id="minute"></div>
+        <div class="hand second" id="second"></div>
+      </div>
+      <div class="hub"></div>
+      <div class="cap"></div>
+    </div>
+  </div>
+
+  <script src="js/current-date.js"></script>
+  <script src="js/analog-clock.js"></script>
+</body>
+</html>
