@@ -222,10 +222,10 @@
 }
 .analog-clock .clock {
   position: relative;
-  width: min(92vmin, 92vw);
+  width: min(92cqmin, 92cqi);
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 clamp(1px, 0.4vmin, 3px) var(--surface-edge);
+  box-shadow: inset 0 0 0 clamp(1px, 0.4cqmin, 3px) var(--surface-edge);
 }
 .analog-clock .ticks, .analog-clock .hands {
   position: absolute;
@@ -235,13 +235,13 @@
   position: absolute;
   left: 50%;
   top: 0;
-  width: clamp(1.5px, 0.5vmin, 3px);
+  width: clamp(1.5px, 0.5cqmin, 3px);
   height: 50%;
   transform-origin: 50% 100%;
   background: linear-gradient(to bottom, var(--ink) 0 4.5%, transparent 4.5%);
 }
 .analog-clock .tick.hour {
-  width: clamp(6px, 2.6vmin, 15px);
+  width: clamp(6px, 2.6cqmin, 15px);
   background: linear-gradient(to bottom, var(--ink) 0 9%, transparent 9%);
 }
 .analog-clock .hand {
@@ -254,17 +254,17 @@
   background: var(--ink);
 }
 .analog-clock .hand.hour {
-  width: clamp(6px, 2.2vmin, 13px);
+  width: clamp(6px, 2.2cqmin, 13px);
   height: 30%;
   z-index: 3;
 }
 .analog-clock .hand.minute {
-  width: clamp(4px, 1.5vmin, 9px);
+  width: clamp(4px, 1.5cqmin, 9px);
   height: 44%;
   z-index: 4;
 }
 .analog-clock .hand.second {
-  width: clamp(2px, 0.6vmin, 3px);
+  width: clamp(2px, 0.6cqmin, 3px);
   height: 46%;
   background: var(--accent);
   z-index: 6;
@@ -280,17 +280,17 @@
 .analog-clock .hand.second::after {
   content: "";
   top: 12%;
-  width: clamp(9px, 3.4vmin, 20px);
+  width: clamp(9px, 3.4cqmin, 20px);
   background: var(--accent);
 }
 .analog-clock .hub {
-  width: clamp(12px, 4vmin, 22px);
+  width: clamp(12px, 4cqmin, 22px);
   background: var(--surface);
-  border: clamp(1.5px, 0.5vmin, 3px) solid var(--ink-3);
+  border: clamp(1.5px, 0.5cqmin, 3px) solid var(--ink-3);
   z-index: 5;
 }
 .analog-clock .cap {
-  width: clamp(6px, 2vmin, 11px);
+  width: clamp(6px, 2cqmin, 11px);
   background: var(--accent);
   z-index: 7;
 }
@@ -463,6 +463,52 @@
   margin-top: clamp(3px, 1vw, 6px);
   font-size: var(--text-small);
   color: var(--ink-3);
+}
+
+.today-clock {
+  --gap-panels: clamp(12px, 5vw, 32px);
+  --size: min(
+    (100vw - 2 * var(--space-page) - var(--gap-panels)) / 2,
+    100vh - 2 * var(--space-page),
+    340px
+  );
+  gap: var(--gap-panels);
+}
+.today-clock .current-date, .today-clock .analog-clock {
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  container-type: size;
+}
+.today-clock .clock {
+  width: 100%;
+}
+.today-clock .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.today-clock .band {
+  padding: 6.5cqi 0;
+  font-size: 6.8cqi;
+}
+.today-clock .band::before, .today-clock .band::after {
+  top: 2.2cqi;
+  width: 3cqi;
+}
+.today-clock .body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+}
+.today-clock .day {
+  font-size: 46cqi;
+}
+.today-clock .weekday {
+  margin-top: 3cqi;
+  font-size: 10cqi;
 }
 
 .digital-clock {
