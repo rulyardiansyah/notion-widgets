@@ -6,9 +6,10 @@
 
 @import url("https://fonts.googleapis.com/css2?family=SUSE:wght@300;400;500;600;700&display=swap");
 
-// No color-scheme here: on :root it can turn a transparent embed opaque
-// when the Notion page around it uses the other scheme.
+// Embeds are transparent only while their color-scheme matches the page around
+// them. When it doesn't, the browser paints a backdrop, so text stays readable.
 :root {
+  color-scheme: light dark;
   @include tokens.light;
   @include tokens.scale;
 
