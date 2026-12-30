@@ -4,10 +4,8 @@
   position: relative;
   width: 100%;
   max-width: var(--card-width, 480px);
-  background: var(--surface);
   border: 1px solid var(--divider);
   border-radius: var(--radius-card);
-  box-shadow: var(--elevation);
   overflow: hidden;
   user-select: none;
 
@@ -170,6 +168,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   background: black;
+  color-scheme: light; // keeps the iframe see-through, so no white flash in dark mode
 
   iframe {
     position: absolute;
